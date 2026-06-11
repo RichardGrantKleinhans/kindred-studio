@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import i18n from "./i18n";
 import fgos from "./curriculum/fgos.json";
 import { kvGet, kvDelete, makeDebouncedSaver, STORAGE_KEYS } from "./lib/persist";
+import { validatePlan } from "./schema/lesson";
+import PedagogyPanel from "./pedagogy/PedagogyPanel";
 
 // ============================================================
 // HEARTHSTONE v2 — Modular Lesson Plan Studio
@@ -179,7 +181,7 @@ function BlockBody({block,update}) {
 
 // ── Block Component ──
 // onDragStart: pointer-based drag (works on iOS where HTML5 DnD does not).
-function Block({block,index,total,onUpdate,onRemove,onMove,onToggle,onLock,onDragStart,dragging}) {
+function Block({block,index,total,onUpdate,onRemove,onMove,onToggle,onLock,onDragStart,dragging,onCopyMd}) {
   const { t } = useTranslation();
   const meta = BLOCK_TYPES[block.type]||BLOCK_TYPES.custom;
   const locked = block.locked || false;
@@ -211,6 +213,7 @@ function Block({block,index,total,onUpdate,onRemove,onMove,onToggle,onLock,onDra
       <div style={{display:"flex",gap:"2px",alignItems:"center"}}>
         {!locked&&index>0&&<button onClick={()=>onMove(-1)} style={{background:"none",border:"none",color:T.textFaint,cursor:"pointer",fontSize:"14px",padding:"0 3px"}}>↑</button>}
         {!locked&&index<total-1&&<button onClick={()=>onMove(1)} style={{background:"none",border:"none",color:T.textFaint,cursor:"pointer",fontSize:"14px",padding:"0 3px"}}>↓</button>}
+        <button onClick={()=>onCopyMd?.()} title="Markdown" style={{background:"none",border:`1px solid ${T.border}`,borderRadius:"3px",color:T.textFaint,cursor:"pointer",fontSize:"8px",padding:"1px 4px",fontFamily:"'DM Sans',sans-serif",fontWeight:700}}>MD</button>
         <button onClick={()=>onLock?.()} style={{background:"none",border:"none",color:locked?T.gold:T.textFaint,cursor:"pointer",fontSize:"12px",padding:"0 4px"}}>{locked?"🔒":"🔓"}</button>
         <button onClick={onToggle} style={{background:"none",border:"none",color:T.textFaint,cursor:"pointer",fontSize:"11px",padding:"0 4px",
           transform:block.collapsed?"rotate(-90deg)":"rotate(0)",transition:"transform 0.2s"}}>▾</button>
@@ -281,22 +284,25 @@ function toText(meta,blocks) {
   return t;
 }
 
+function blockToMd(b) {
+  const bt=BLOCK_TYPES[b.type];
+  if(b.type==="divider")return b.title?`\n## ${b.title}\n\n`:`\n---\n\n`;
+  let md=`### ${bt?.icon||"•"} ${b.title}\n\n`;
+  if(b.content)md+=`${b.content}\n\n`;
+  if(b.items&&b.items.filter(Boolean).length){b.items.filter(Boolean).forEach((it,i)=>{md+=`${i+1}. ${it}\n`;});md+="\n";}
+  if(b.prompts&&b.prompts.filter(Boolean).length){b.prompts.filter(Boolean).forEach(p=>{md+=`- ${p}\n`;});md+="\n";}
+  if(b.criteria&&b.criteria.filter(Boolean).length){b.criteria.filter(Boolean).forEach(c=>{md+=`- ${c}\n`;});md+="\n";}
+  const lines = blockLines(b);
+  if(lines.length){lines.forEach(([lbl,val])=>{md+=lbl?`**${lbl}:** ${val}  \n`:`${val}  \n`;});md+="\n";}
+  if(b.links){const ls=b.links.filter(l=>l.label||l.url);if(ls.length){ls.forEach(l=>{md+=`- [${l.label||l.url}](${l.url})\n`;});md+="\n";}}
+  return md;
+}
+
 function toMarkdown(meta,blocks) {
   let md = `# ${meta.title||i18n.t("planner.untitled")}\n\n`;
   const sub = [meta.ageGroup, meta.date].filter(Boolean).join(" · ");
   if (sub) md += `*${sub}*\n\n`;
-  blocks.forEach(b=>{
-    const bt=BLOCK_TYPES[b.type];
-    if(b.type==="divider"){if(b.title)md+=`\n## ${b.title}\n\n`;else md+=`\n---\n\n`;return;}
-    md+=`### ${bt?.icon||"•"} ${b.title}\n\n`;
-    if(b.content)md+=`${b.content}\n\n`;
-    if(b.items&&b.items.filter(Boolean).length){b.items.filter(Boolean).forEach((it,i)=>{md+=`${i+1}. ${it}\n`;});md+="\n";}
-    if(b.prompts&&b.prompts.filter(Boolean).length){b.prompts.filter(Boolean).forEach(p=>{md+=`- ${p}\n`;});md+="\n";}
-    if(b.criteria&&b.criteria.filter(Boolean).length){b.criteria.filter(Boolean).forEach(c=>{md+=`- ${c}\n`;});md+="\n";}
-    const lines = blockLines(b);
-    if(lines.length){lines.forEach(([lbl,val])=>{md+=lbl?`**${lbl}:** ${val}  \n`:`${val}  \n`;});md+="\n";}
-    if(b.links){const ls=b.links.filter(l=>l.label||l.url);if(ls.length){ls.forEach(l=>{md+=`- [${l.label||l.url}](${l.url})\n`;});md+="\n";}}
-  });
+  blocks.forEach(b=>{md+=blockToMd(b);});
   md+=`---\n\n*Hearthstone — ${i18n.t("planner.subtitle")}* 🔥\n`;
   return md;
 }
@@ -369,17 +375,35 @@ export default function Hearthstone({ initialFromKindling }) {
   useEffect(() => {
     if (initialFromKindling && !ap) {
       const td = (k) => i18n.t(`blockDefaults.${k}`);
+      const s = initialFromKindling.structured;
+      const sBlocks = [];
+      if (s) {
+        if (s.objectives?.length) sBlocks.push({ ...makeBlock("list"), title: td("learningObjectives"), items: [...s.objectives] });
+        (s.stages || []).forEach((st) => sBlocks.push({ ...makeBlock("activity"), title: st.title, objective: "", procedure: st.description, notes: st.minutes ? `${st.minutes} min` : "" }));
+        const res = s.results || {};
+        const resItems = [
+          ...(res.personal || []).map((r) => `[Л] ${r}`),
+          ...(res.metasubject || []).map((m) => `[М·${m.group}] ${m.statement}`),
+          ...(res.subject || []).map((r) => `[П] ${r}`),
+        ];
+        if (resItems.length) sBlocks.push({ ...makeBlock("list"), title: i18n.t("fgos.competencyMeta") + " / " + i18n.t("fgos.competencyPersonal") + " / " + i18n.t("fgos.competencySubject"), items: resItems });
+      }
       const imported = {
         id: gid(),
         meta: {
-          title: "Kindling → " + (initialFromKindling.profile?.name || t("kindling.student", "Student")),
+          title: "Kindling → " + (initialFromKindling.profile?.name || t("kindling.student")),
           ageGroup: initialFromKindling.profile?.level || "",
           date: new Date().toISOString().split("T")[0],
+          standards: initialFromKindling.profile?.standards || "none",
+          evaluation: initialFromKindling.evaluation || null,
         },
         blocks: [
           { ...makeBlock("text"), title: td("lessonOverview"), content: initialFromKindling.lesson || "" },
+          ...sBlocks,
           { ...makeBlock("activity"), title: td("activity1"), objective: initialFromKindling.assignment || "", procedure: "", notes: "" },
-          { ...makeBlock("assessment"), title: td("growthAssessment"), observations: "", criteria: [""], reflectionPrompt: initialFromKindling.assessment || "" },
+          { ...makeBlock("assessment"), title: td("growthAssessment"),
+            observations: "", criteria: s?.assessment?.criteria?.length ? [...s.assessment.criteria] : [""],
+            reflectionPrompt: s?.assessment?.reflectionPrompts?.[0] || initialFromKindling.assessment || "" },
           { ...makeBlock("divider"), title: td("teacherNotes") },
           { ...makeBlock("text"), title: td("documentation"), content: "" },
           { ...makeBlock("parent"), title: td("parentComm"), message: "", takeHome: "" },
@@ -390,9 +414,12 @@ export default function Hearthstone({ initialFromKindling }) {
     }
   }, [initialFromKindling]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const newPlan=(blocks)=>{setAp({id:gid(),meta:{title:"",ageGroup:"",date:new Date().toISOString().split("T")[0]},blocks:blocks||DEFAULT_BLOCKS()});setView("edit");};
+  const newPlan=(blocks,standards)=>{setAp({id:gid(),meta:{title:"",ageGroup:"",date:new Date().toISOString().split("T")[0],standards:standards||"none"},blocks:blocks||DEFAULT_BLOCKS()});setView("edit");};
   const open=p=>{setAp(JSON.parse(JSON.stringify(p)));setView("edit");};
-  const save=()=>{if(!ap)return;const i=plans.findIndex(p=>p.id===ap.id);
+  const save=()=>{if(!ap)return;
+    const vr=validatePlan(ap);
+    if(!vr.ok)flash(t("validator.planWarning",{n:vr.issues.length}));
+    const i=plans.findIndex(p=>p.id===ap.id);
     const next=i>=0?plans.map(p=>p.id===ap.id?ap:p):[...plans,ap];
     setPlans(next);plansSaver(next);plansSaver.flush();
     kvDelete(STORAGE_KEYS.plannerDraft).catch(()=>{});flash(t("planner.saved"));};
@@ -474,7 +501,7 @@ export default function Hearthstone({ initialFromKindling }) {
           <span style={{fontSize:"11px",color:T.textFaint,letterSpacing:"0.1em",textTransform:"uppercase",
             fontFamily:"'DM Sans',sans-serif"}}>{t("planner.planCount",{count:plans.length})}</span>
           <div style={{display:"flex",gap:"6px"}}>
-            <button onClick={()=>newPlan(FGOS_BLOCKS())} style={{...btnS,padding:"10px 14px",borderRadius:"7px",fontSize:"11px",fontWeight:600}}>{t("planner.templateFgos")}</button>
+            <button onClick={()=>newPlan(FGOS_BLOCKS(),"fgos")} style={{...btnS,padding:"10px 14px",borderRadius:"7px",fontSize:"11px",fontWeight:600}}>{t("planner.templateFgos")}</button>
             <button onClick={()=>newPlan()} style={{padding:"10px 20px",borderRadius:"7px",border:"none",
               background:T.hearth,color:"#fff",fontSize:"12px",fontFamily:"'DM Sans',sans-serif",fontWeight:600,
               cursor:"pointer",boxShadow:T.shadow}}>{t("planner.newPlan")}</button>
@@ -499,6 +526,7 @@ export default function Hearthstone({ initialFromKindling }) {
       </div>}
 
       {view==="edit"&&ap&&<div style={{animation:"fadeIn 0.3s ease"}}>
+        {ap.meta?.evaluation&&<PedagogyPanel evaluation={ap.meta.evaluation} theme={{border:T.border,surface:T.surface,text:T.text,textDim:T.textDim,textFaint:T.textFaint,sage:T.sage,rose:T.rose,gold:T.gold}} />}
         {/* Meta */}
         <div style={{display:"flex",flexDirection:"column",gap:"8px",marginBottom:"12px",padding:"12px",
           background:T.surface,borderRadius:"7px",border:`1px solid ${T.border}`,boxShadow:T.shadow}}>
@@ -533,7 +561,8 @@ export default function Hearthstone({ initialFromKindling }) {
         {ap.blocks.map((b,i)=><div key={b.id} ref={el=>blockRefs.current[i]=el}>
           <Block block={b} index={i} total={ap.blocks.length} dragging={dragIdx===i}
             onUpdate={bl=>ub(i,bl)} onRemove={()=>rb(i)} onMove={d=>mb(i,d)} onToggle={()=>tb(i)} onLock={()=>lb(i)}
-            onDragStart={e=>startDrag(i,e)} />
+            onDragStart={e=>startDrag(i,e)}
+            onCopyMd={()=>navigator.clipboard.writeText(blockToMd(b)).then(()=>flash(t("planner.copied"))).catch(()=>flash(t("planner.copyFailed")))} />
         </div>)}
 
         <button onClick={()=>setShowPal(true)} style={{width:"100%",padding:"14px",marginTop:"4px",
