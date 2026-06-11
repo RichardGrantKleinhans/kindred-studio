@@ -2,6 +2,10 @@ import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import fgos from "./curriculum/fgos.json";
 import { kvGet, kvDelete, makeDebouncedSaver, STORAGE_KEYS } from "./lib/persist";
+import { validateGenLesson, GEN_LESSON_PROMPT_CONTRACT } from "./schema/lesson";
+import { evaluatePedagogy } from "./pedagogy/rules";
+import { buildRepairPrompt, deterministicRepair } from "./pedagogy/repair";
+import PedagogyPanel from "./pedagogy/PedagogyPanel";
 
 // ============================================================
 // KINDLING — Educational Equality for All
@@ -345,8 +349,20 @@ The student chooses. The curriculum follows the learner.${traumaNote}${bullyNote
 }
 
 async function callClaude(systemPrompt, userMessage) {
+  // Prefer the deployed proxy (/api/generate — key stays server-side,
+  // bodies never logged). Falls back to the direct endpoint for
+  // environments where the artifact-style direct call is available.
+  const endpoints = ["/api/generate", "https://api.anthropic.com/v1/messages"];
+  for (const url of endpoints) {
+    const text = await tryEndpoint(url, systemPrompt, userMessage);
+    if (text !== undefined) return text; // null = hard fail → demo; undefined = try next endpoint
+  }
+  return null;
+}
+
+async function tryEndpoint(url, systemPrompt, userMessage) {
   try {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -360,19 +376,22 @@ async function callClaude(systemPrompt, userMessage) {
       }),
     });
 
+    if (url.startsWith("/api/") && (response.status === 404 || response.status === 503)) {
+      return undefined; // proxy absent/unconfigured — try direct endpoint
+    }
     const rawText = await response.text();
-    
+
     let data;
     try {
       data = JSON.parse(rawText);
     } catch (parseErr) {
       console.error("Response not JSON:", rawText.slice(0, 500));
-      return null; // signal to use demo fallback
+      return url.startsWith("/api/") ? undefined : null;
     }
 
     if (data.error) {
       console.error("API error:", data.error);
-      return null;
+      return url.startsWith("/api/") ? undefined : null;
     }
 
     if (!data.content || !Array.isArray(data.content)) {
@@ -388,8 +407,74 @@ async function callClaude(systemPrompt, userMessage) {
     return text || null;
   } catch (e) {
     console.error("Fetch failed:", e);
-    return null; // fallback to demo
+    return url.startsWith("/api/") ? undefined : null; // fall through / demo
   }
+}
+
+// ── Structured generation pipeline ──
+// generate → parse → validate (Zod) → structured retry (1x, fed its
+// own failures) → deterministic repair (template fill, never fails).
+// Every step lands in reasoningTrace so the teacher can audit it.
+function parseJsonLoose(text) {
+  if (!text) return null;
+  let s = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+  const start = s.indexOf("{");
+  const end = s.lastIndexOf("}");
+  if (start === -1 || end === -1) return null;
+  try { return JSON.parse(s.slice(start, end + 1)); } catch { return null; }
+}
+
+async function generateStructuredLesson(sys, userMsg, ctx) {
+  const trace = [];
+  const tr = (step, detail) => trace.push({ step, detail, ts: new Date().toISOString() });
+  const fgosMode = ctx.standards === "fgos";
+
+  tr("prompt", `philosophy=${ctx.philosophy} standards=${ctx.standards}${ctx.grade ? ` grade=${ctx.grade}` : ""}`);
+  let raw = await callClaude(sys, userMsg);
+  let obj = parseJsonLoose(raw);
+  tr("generate", raw ? (obj ? "JSON parsed" : "response was not valid JSON") : "API unavailable → demo path");
+
+  let result = obj ? validateGenLesson(obj, { fgos: fgosMode }) : { ok: false, issues: [{ path: "", message: "no_output" }] };
+  if (obj) tr("validate", result.ok ? "schema satisfied" : `${result.issues.length} issue(s): ${result.issues.slice(0, 4).map(i => i.path + ":" + i.message).join("; ")}`);
+
+  if (!result.ok && raw) {
+    const retryMsg = buildRepairPrompt(result.issues, obj || raw.slice(0, 1500));
+    const raw2 = await callClaude(sys, retryMsg);
+    const obj2 = parseJsonLoose(raw2);
+    if (obj2) {
+      const r2 = validateGenLesson(obj2, { fgos: fgosMode });
+      tr("retry", r2.ok ? "corrected JSON satisfied schema" : `still ${r2.issues.length} issue(s)`);
+      if (r2.ok) result = r2;
+      else { obj = obj2; result = r2; }
+    } else tr("retry", "retry produced no parseable JSON");
+  }
+
+  if (!result.ok) {
+    const { value, patched } = deterministicRepair(result.value || obj || {}, ctx);
+    const rf = validateGenLesson(value, { fgos: fgosMode });
+    tr("repair", patched.length ? `template-filled: ${patched.join(", ")}` : "no fields patched");
+    result = rf.ok ? rf : { ok: true, value, issues: rf.issues }; // repair guarantees the floor
+    if (!rf.ok) tr("repair", "WARNING: residual issues " + rf.issues.map(i => i.path).join(","));
+    result.repairedFields = patched;
+  }
+
+  const evaluation = evaluatePedagogy({ structured: result.value }, ctx);
+  tr("evaluate", `${evaluation.score}% · required ${evaluation.passRequired ? "PASS" : "FAIL"}`);
+  return { structured: result.value, evaluation, trace, usedApi: !!raw };
+}
+
+function structuredToDisplay(s) {
+  const L = [];
+  L.push(`# ${s.title}`);
+  L.push(`\n**Big Question:** ${s.bigQuestion}\n`);
+  L.push(`**Objectives:**`);
+  s.objectives.forEach((o) => L.push(`- ${o}`));
+  L.push(`\n**Key concepts:** ${s.keyConcepts.join(" · ")}\n`);
+  s.stages.forEach((st) => L.push(`**${st.title}**${st.minutes ? ` (${st.minutes} min)` : ""}\n${st.description}\n`));
+  L.push(`✨ **Wonder Moment:** ${s.wonderMoment}\n`);
+  L.push(`**Differentiation:**`);
+  s.differentiation.forEach((d) => L.push(`- ${d}`));
+  return L.join("\n");
 }
 
 function buildSystemPrompt(profile) {
@@ -552,6 +637,9 @@ export default function Kindling({ onSendToPlanner }) {
     if (hydrated) draftSaver(profile);
   }, [profile, hydrated]);
   const [lesson, setLesson] = useState("");
+  const [structured, setStructured] = useState(null);
+  const [evaluation, setEvaluation] = useState(null);
+  const [trace, setTrace] = useState([]);
   const [assignment, setAssignment] = useState("");
   const [assessment, setAssessment] = useState("");
   const [loading, setLoading] = useState({ lesson: false, assignment: false, assessment: false });
@@ -586,20 +674,34 @@ export default function Kindling({ onSendToPlanner }) {
     scrollTop();
     const sys = buildSystemPrompt(profile);
     const interestLabels = profile.interests.map((id) => SUBJECTS.find((s) => s.id === id)?.label || id);
-    const text = await callClaude(sys,
-      `Generate a single focused lesson plan that connects to the student's interests: ${interestLabels.join(", ")}.
+    const ctx = { philosophy: profile.philosophy, standards: profile.standards || "none", grade: profile.grade };
+    const userMsg = `Generate a single focused lesson plan that connects to the student's interests: ${interestLabels.join(", ")}.
 
-Include:
-1. A compelling title that would make this student excited
-2. A "Big Question" — the driving inquiry
-3. Key concepts (3-5, appropriate for level)
-4. A brief engaging introduction that hooks the student through their interests
-5. Core content — teach something real, at the frontier of what's known
-6. A "Wonder Moment" — one mind-blowing fact or connection
+Respond with ONLY a JSON object (no prose, no markdown fences) matching exactly this contract:
+${GEN_LESSON_PROMPT_CONTRACT}
 
-Format cleanly with clear sections. Be warm but substantive. No fluff. No busywork setup.`
-    );
-    setLesson(text || generateDemoContent("lesson", profile));
+Content requirements:
+- A compelling title that would make this student excited
+- "bigQuestion" is the driving inquiry
+- Core content lives in the stage descriptions — teach something real, at the frontier of what's known
+- "wonderMoment" is one mind-blowing fact or connection
+- Warm but substantive. No fluff. No busywork.${ctx.standards === "fgos" ? `
+- FGOS: cover the full system-activity arc in "stages" and fill all three result types ("results.personal", "results.metasubject" with УУД group tags, "results.subject").` : ""}`;
+
+    const out = await generateStructuredLesson(sys, userMsg, ctx);
+    let s = out.structured;
+    if (!out.usedApi) {
+      // Demo mode: deterministic repair over an empty object yields a
+      // complete, schema-valid lesson; enrich with the prose demo text.
+      const demoText = generateDemoContent("lesson", profile);
+      s = { ...s };
+      setLesson(demoText + "\n\n---\n\n" + structuredToDisplay(s));
+    } else {
+      setLesson(structuredToDisplay(s));
+    }
+    setStructured(s);
+    setEvaluation(out.evaluation);
+    setTrace(out.trace);
     setLoading((l) => ({ ...l, lesson: false }));
   };
 
@@ -619,6 +721,7 @@ Format cleanly with clear sections. Be warm but substantive. No fluff. No busywo
 Include clear instructions and any resources needed. No busywork. Every step should build understanding.`
     );
     setAssignment(text || generateDemoContent("assignment", profile));
+    { const txt = text || ""; const ev = evaluatePedagogy({ structured, lesson, assignment: txt,  }, { philosophy: profile.philosophy, standards: profile.standards || "none", grade: profile.grade }); setEvaluation(ev); }
     setLoading((l) => ({ ...l, assignment: false }));
   };
 
@@ -639,6 +742,7 @@ ${profile.needs.includes("anxiety") ? "7. Frame as a 'learning reflection' not a
 This should feel like a conversation about what they learned, not an exam.`
     );
     setAssessment(text || generateDemoContent("assessment", profile));
+    { const txt = text || ""; const ev = evaluatePedagogy({ structured, lesson, assessment: txt, assignment, }, { philosophy: profile.philosophy, standards: profile.standards || "none", grade: profile.grade }); setEvaluation(ev); }
     setLoading((l) => ({ ...l, assessment: false }));
   };
 
@@ -649,6 +753,7 @@ This should feel like a conversation about what they learned, not an exam.`
       lesson, assignment, assessment,
     }]);
     setLesson(""); setAssignment(""); setAssessment("");
+    setStructured(null); setEvaluation(null); setTrace([]);
     setPhase("profile"); setProfileStep(1);
     kvDelete(STORAGE_KEYS.kindlingDraft);
     scrollTop();
@@ -923,6 +1028,7 @@ This should feel like a conversation about what they learned, not an exam.`
             <StepIndicator current={0} total={3} labels={[t("kindling.stepLesson"), t("kindling.stepAssignment"), t("kindling.stepAssessment")]} />
             <ContentBlock title={t("kindling.todaysLesson")} icon="📖" content={lesson}
               color={WARM.ember} loading={loading.lesson} loadingLabel={t("kindling.preparing")} />
+            <PedagogyPanel evaluation={evaluation} trace={trace} theme={{ border: WARM.border, surface: WARM.surface, text: WARM.text, textDim: WARM.textDim, textFaint: WARM.textFaint, sage: WARM.forest, rose: WARM.rust || "#a05a5a", gold: WARM.gold }} />
             {lesson && !loading.lesson && (
               <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end" }}>
                 <Button onClick={() => { setPhase("profile"); setProfileStep(3); }}>{t("kindling.toProfile")}</Button>
@@ -939,6 +1045,7 @@ This should feel like a conversation about what they learned, not an exam.`
           <div style={{ animation: "fadeIn 0.4s ease" }}>
             <StepIndicator current={1} total={3} labels={[t("kindling.stepLesson"), t("kindling.stepAssignment"), t("kindling.stepAssessment")]} />
             <ContentBlock title={t("kindling.todaysLesson")} icon="📖" content={lesson} color={WARM.ember} />
+            <PedagogyPanel evaluation={evaluation} trace={trace} theme={{ border: WARM.border, surface: WARM.surface, text: WARM.text, textDim: WARM.textDim, textFaint: WARM.textFaint, sage: WARM.forest, rose: WARM.rust || "#a05a5a", gold: WARM.gold }} />
             <ContentBlock title={t("kindling.assignment")} icon="✏️" content={assignment}
               color={WARM.forest} loading={loading.assignment} loadingLabel={t("kindling.preparing")} />
             {assignment && !loading.assignment && (
@@ -957,6 +1064,7 @@ This should feel like a conversation about what they learned, not an exam.`
           <div style={{ animation: "fadeIn 0.4s ease" }}>
             <StepIndicator current={2} total={3} labels={[t("kindling.stepLesson"), t("kindling.stepAssignment"), t("kindling.stepAssessment")]} />
             <ContentBlock title={t("kindling.todaysLesson")} icon="📖" content={lesson} color={WARM.ember} />
+            <PedagogyPanel evaluation={evaluation} trace={trace} theme={{ border: WARM.border, surface: WARM.surface, text: WARM.text, textDim: WARM.textDim, textFaint: WARM.textFaint, sage: WARM.forest, rose: WARM.rust || "#a05a5a", gold: WARM.gold }} />
             <ContentBlock title={t("kindling.assignment")} icon="✏️" content={assignment} color={WARM.forest} />
             <ContentBlock title={t("kindling.growthAssessment")} icon="🌱" content={assessment}
               color={WARM.sky} loading={loading.assessment} loadingLabel={t("kindling.preparing")} />
@@ -967,7 +1075,7 @@ This should feel like a conversation about what they learned, not an exam.`
                   {t("kindling.newLessonSameStudent")}
                 </Button>
                 {onSendToPlanner && (
-                  <Button onClick={() => onSendToPlanner({ profile: { ...profile }, lesson, assignment, assessment })}
+                  <Button onClick={() => onSendToPlanner({ profile: { ...profile }, lesson, assignment, assessment, structured, evaluation })}
                     style={{ borderColor: WARM.gold, color: WARM.gold }}>
                     {t("kindling.sendToPlanner")}
                   </Button>

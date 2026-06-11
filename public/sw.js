@@ -37,7 +37,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
 
   // Hard privacy boundary: never touch API traffic.
-  if (url.hostname.endsWith("anthropic.com")) return;
+  if (url.hostname.endsWith("anthropic.com") || url.pathname.startsWith("/api/")) return;
 
   const sameOrigin = url.origin === self.location.origin;
   const isFont = FONT_HOSTS.includes(url.hostname);

@@ -467,5 +467,28 @@
   "common": {
     "offline": "Offline — saved templates and drafts still work",
     "installHint": "Add to Home Screen for offline classroom use"
+  },
+  "validator": {
+    "title": "Pedagogy check",
+    "pass": "requirements met",
+    "fail": "requirements not met",
+    "advisory": "advisory",
+    "showTrace": "Show reasoning trace",
+    "hideTrace": "Hide reasoning trace",
+    "planWarning": "Saved with {{n}} structure warning(s)",
+    "rules": {
+      "objectives_present": "Learning objectives defined (≥2)",
+      "assessment_defined": "Assessment criteria defined (≥2)",
+      "differentiation_present": "Differentiation strategy present",
+      "reflection_built_in": "Reflection built into the lesson",
+      "fgos_three_result_types": "FGOS: all three result types present",
+      "fgos_uud_coverage": "FGOS: УУД spans ≥2 domains",
+      "fgos_system_activity_arc": "FGOS: full system-activity arc",
+      "fgos_band_known": "FGOS: grade band identified",
+      "competency_measurable_criteria": "Criteria are demonstrable, not vague",
+      "inquiry_driving_question": "Driving question is a real question",
+      "student_choice_present": "Student choice is offered",
+      "assignment_connects_to_lesson": "Assignment references lesson concepts"
+    }
   }
 }
