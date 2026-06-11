@@ -1,4 +1,7 @@
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import fgos from "./curriculum/fgos.json";
+import { kvGet, kvDelete, makeDebouncedSaver, STORAGE_KEYS } from "./lib/persist";
 
 // ============================================================
 // KINDLING — Educational Equality for All
@@ -100,7 +103,35 @@ const PHILOSOPHIES = [
   { id: "ib", label: "IB Framework", icon: "🌐", desc: "Inquiry-based, international mindedness" },
   { id: "competency", label: "Competency-Based", icon: "📊", desc: "Skill mastery, flexible pacing, evidence" },
   { id: "classical", label: "Classical", icon: "📜", desc: "Trivium: grammar, logic, rhetoric" },
+  { id: "fgos", label: "Russian FSES (ФГОС)", icon: "📕", desc: "System-activity approach, УУД, three result types" },
 ];
+
+// FGOS standards helpers — grade → band, structured prompt seeds
+const FGOS_GRADES = [1,2,3,4,5,6,7,8,9,10,11];
+function fgosBandForGrade(grade) {
+  return fgos.bands.find(b => b.grades.includes(Number(grade)));
+}
+function buildFgosContext(grade) {
+  const band = fgosBandForGrade(grade);
+  if (!band) return "";
+  const subjects = band.subjects
+    .filter(s => s.hours[String(grade)] != null)
+    .map(s => `${s.ru} (${s.en}): ${s.hours[String(grade)]} h/week — ${s.core_results.join("; ")}`)
+    .join("\n  ");
+  return `${fgos.kindling_seed.prompt_preamble}
+
+GRADE CONTEXT: Grade ${grade} (${band.label.ru})
+${fgos.kindling_seed.band_guidance[band.id]}
+
+SUBJECTS AND TYPICAL WEEKLY HOURS THIS GRADE (use to weight depth, never to pad):
+  ${subjects}
+
+META-SUBJECT (УУД) MENU — name the ones this lesson exercises:
+  ${fgos.competency_framework.metasubject.domains.map(d => `${d.ru} — ${d.en}`).join("\n  ")}
+
+PERSONAL RESULT DOMAINS — name the one this lesson touches:
+  ${fgos.competency_framework.personal.domains.map(d => `${d.ru} — ${d.en}`).join("\n  ")}`;
+}
 
 const PHILOSOPHY_PROMPTS = {
   kindred: `PEDAGOGICAL PHILOSOPHY: Kindred (Default)
@@ -178,6 +209,12 @@ const PHILOSOPHY_PROMPTS = {
 - Rhetoric stage (high): synthesize, express, persuade, create original work.
 - Great texts and primary sources over textbooks.
 - Socratic dialogue as primary teaching method.`,
+  fgos: `PEDAGOGICAL PHILOSOPHY: Russian FSES (ФГОС) — system-activity approach
+- Knowledge is constructed through the student's own activity (системно-деятельностный подход). The teacher organizes; the student discovers.
+- Every lesson advances three result types: personal (личностные), meta-subject УУД (метапредметные), and subject (предметные). Name which.
+- The student formulates the lesson goal themselves during целеполагание.
+- Mandatory student-voiced reflection (рефлексия): what I learned, how, where I'll use it.
+- Lesson arc: мотивация → актуализация → целеполагание → открытие нового знания → закрепление → самостоятельная работа → рефлексия.`,
 };
 
 // Demo content generator — works offline, shows the concept
@@ -369,7 +406,7 @@ STUDENT PROFILE:
 ${profile.customNote ? `- Teacher/parent note: ${profile.customNote}` : ""}
 
 ${philPrompt}
-
+${profile.standards === "fgos" && profile.grade ? "\n" + buildFgosContext(profile.grade) + "\n" : ""}
 DESIGN PRINCIPLES:
 - Never create busywork. Every task must connect to genuine understanding.
 - Adapt complexity to the student's level but never patronize.
@@ -465,7 +502,7 @@ function SectionLabel({ children }) {
   );
 }
 
-function ContentBlock({ title, icon, content, color, loading }) {
+function ContentBlock({ title, icon, content, color, loading, loadingLabel }) {
   return (
     <Card style={{ marginBottom: "16px", borderLeft: `3px solid ${color || WARM.ember}` }}>
       <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
@@ -476,7 +513,7 @@ function ContentBlock({ title, icon, content, color, loading }) {
       {loading ? (
         <div style={{ display: "flex", alignItems: "center", gap: "8px", color: WARM.textDim }}>
           <span style={{ animation: "pulse 1.5s infinite", fontSize: "18px" }}>🔥</span>
-          <span style={{ fontSize: "13px", fontStyle: "italic" }}>Kindling is preparing something special...</span>
+          <span style={{ fontSize: "13px", fontStyle: "italic" }}>{loadingLabel}</span>
         </div>
       ) : (
         <div style={{
@@ -491,12 +528,29 @@ function ContentBlock({ title, icon, content, color, loading }) {
 
 // ── MAIN APP ──
 
+const draftSaver = makeDebouncedSaver(STORAGE_KEYS.kindlingDraft);
+
 export default function Kindling({ onSendToPlanner }) {
+  const { t } = useTranslation();
   const [phase, setPhase] = useState("profile"); // profile | generating | lesson | assignment | assessment | review
   const [profile, setProfile] = useState({
     name: "", level: "", language: "English", philosophy: "kindred",
+    standards: "none", grade: "",
     interests: [], needs: [], customNote: "",
   });
+  const [hydrated, setHydrated] = useState(false);
+
+  // Resume the in-progress profile after iOS tab suspension/reload.
+  // On-device only; wiped by Save & New Student and "Erase local drafts".
+  useEffect(() => {
+    kvGet(STORAGE_KEYS.kindlingDraft).then(saved => {
+      if (saved) setProfile(p => ({ ...p, ...saved }));
+      setHydrated(true);
+    });
+  }, []);
+  useEffect(() => {
+    if (hydrated) draftSaver(profile);
+  }, [profile, hydrated]);
   const [lesson, setLesson] = useState("");
   const [assignment, setAssignment] = useState("");
   const [assessment, setAssessment] = useState("");
@@ -596,11 +650,13 @@ This should feel like a conversation about what they learned, not an exam.`
     }]);
     setLesson(""); setAssignment(""); setAssessment("");
     setPhase("profile"); setProfileStep(1);
+    kvDelete(STORAGE_KEYS.kindlingDraft);
     scrollTop();
   };
 
   const canProceedProfile = () => {
-    if (profileStep === 0) return profile.name && profile.level && profile.language;
+    if (profileStep === 0) return profile.name && profile.level && profile.language
+      && (profile.standards !== "fgos" || profile.grade);
     if (profileStep === 1) return profile.interests.length > 0;
     if (profileStep === 2) return profile.needs.length > 0;
     return true;
@@ -630,14 +686,14 @@ This should feel like a conversation about what they learned, not an exam.`
         <div style={{
           fontSize: "9px", letterSpacing: "0.4em", textTransform: "uppercase",
           color: WARM.textFaint, marginBottom: "6px",
-        }}>Educational Equality for All</div>
+        }}>{t("app.tagline")}</div>
         <h1 style={{
           fontSize: "22px", fontWeight: 700, color: WARM.text, margin: "0 0 4px",
           fontFamily: "'Libre Baskerville', Georgia, serif",
-        }}>🔥 Kindling</h1>
+        }}>{t("kindling.title")}</h1>
         <p style={{
           fontSize: "11px", color: WARM.textDim, fontStyle: "italic", margin: 0,
-        }}>The limit of the curriculum is the frontier of knowledge itself.</p>
+        }}>{t("kindling.tagline")}</p>
       </header>
 
       <main style={{ maxWidth: "600px", margin: "0 auto", padding: "16px" }}>
@@ -646,19 +702,19 @@ This should feel like a conversation about what they learned, not an exam.`
         {phase === "profile" && (
           <div style={{ animation: "fadeIn 0.4s ease" }}>
             <StepIndicator current={profileStep} total={4}
-              labels={["Student", "Interests", "Needs", "Ready"]} />
+              labels={[t("kindling.stepStudent"), t("kindling.stepInterests"), t("kindling.stepNeeds"), t("kindling.stepReady")]} />
 
             {profileStep === 0 && (
               <Card>
-                <SectionLabel>Who is this student?</SectionLabel>
+                <SectionLabel>{t("kindling.whoIsStudent")}</SectionLabel>
                 <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
                   <div>
                     <label style={{ fontSize: "12px", color: WARM.textMid, display: "block", marginBottom: "4px" }}>
-                      Name or nickname
+                      {t("kindling.nameLabel")}
                     </label>
                     <input value={profile.name}
                       onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
-                      placeholder="What should Kindling call them?"
+                      placeholder={t("kindling.namePlaceholder")}
                       style={{
                         width: "100%", padding: "10px 12px", borderRadius: "6px",
                         border: `1.5px solid ${WARM.border}`, background: WARM.bg,
@@ -667,7 +723,7 @@ This should feel like a conversation about what they learned, not an exam.`
                   </div>
                   <div>
                     <label style={{ fontSize: "12px", color: WARM.textMid, display: "block", marginBottom: "4px" }}>
-                      Learning level
+                      {t("kindling.levelLabel")}
                     </label>
                     <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                       {LEVELS.map((lv) => (
@@ -680,15 +736,15 @@ This should feel like a conversation about what they learned, not an exam.`
                             cursor: "pointer", transition: "all 0.2s",
                           }}>
                           <span style={{ fontSize: "13px", fontWeight: 600, color: profile.level === lv.id ? WARM.ember : WARM.text,
-                            fontFamily: "'Libre Baskerville', Georgia, serif" }}>{lv.label}</span>
-                          <span style={{ fontSize: "11px", color: WARM.textDim }}>{lv.desc}</span>
+                            fontFamily: "'Libre Baskerville', Georgia, serif" }}>{t(`levels.${lv.id}.label`)}</span>
+                          <span style={{ fontSize: "11px", color: WARM.textDim }}>{t(`levels.${lv.id}.desc`)}</span>
                         </button>
                       ))}
                     </div>
                   </div>
                   <div>
                     <label style={{ fontSize: "12px", color: WARM.textMid, display: "block", marginBottom: "4px" }}>
-                      Primary language
+                      {t("kindling.languageLabel")}
                     </label>
                     <select value={profile.language}
                       onChange={(e) => setProfile((p) => ({ ...p, language: e.target.value }))}
@@ -702,7 +758,7 @@ This should feel like a conversation about what they learned, not an exam.`
                   </div>
                   <div>
                     <label style={{ fontSize: "12px", color: WARM.textMid, display: "block", marginBottom: "4px" }}>
-                      Teaching philosophy
+                      {t("kindling.philosophyLabel")}
                     </label>
                     <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                       {PHILOSOPHIES.map((ph) => (
@@ -717,12 +773,59 @@ This should feel like a conversation about what they learned, not an exam.`
                           <span style={{ fontSize: "16px" }}>{ph.icon}</span>
                           <div>
                             <span style={{ fontSize: "12px", fontWeight: 600, color: profile.philosophy === ph.id ? WARM.forest : WARM.text,
-                              fontFamily: "'Libre Baskerville', Georgia, serif" }}>{ph.label}</span>
-                            <span style={{ fontSize: "10px", color: WARM.textDim, marginLeft: "8px" }}>{ph.desc}</span>
+                              fontFamily: "'Libre Baskerville', Georgia, serif" }}>{t(`philosophies.${ph.id}.label`)}</span>
+                            <span style={{ fontSize: "10px", color: WARM.textDim, marginLeft: "8px" }}>{t(`philosophies.${ph.id}.desc`)}</span>
                           </div>
                         </button>
                       ))}
                     </div>
+                  </div>
+                  <div>
+                    <label style={{ fontSize: "12px", color: WARM.textMid, display: "block", marginBottom: "4px" }}>
+                      {t("kindling.standardsLabel")}
+                    </label>
+                    <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                      {[
+                        { id: "none", label: t("kindling.standardsNone") },
+                        { id: "fgos", label: "📕 " + t("philosophies.fgos.label") },
+                      ].map((st) => (
+                        <button key={st.id} onClick={() => setProfile((p) => ({ ...p, standards: st.id, grade: st.id === "none" ? "" : p.grade }))}
+                          style={{
+                            padding: "8px 14px", borderRadius: "20px",
+                            border: `1.5px solid ${profile.standards === st.id ? WARM.sky : WARM.border}`,
+                            background: profile.standards === st.id ? WARM.skyGlow : "transparent",
+                            color: profile.standards === st.id ? WARM.sky : WARM.textMid,
+                            fontSize: "12px", cursor: "pointer", transition: "all 0.2s",
+                            fontFamily: "'Libre Baskerville', Georgia, serif",
+                            fontWeight: profile.standards === st.id ? 600 : 400,
+                          }}>{st.label}</button>
+                      ))}
+                    </div>
+                    {profile.standards === "fgos" && (
+                      <div style={{ marginTop: "8px" }}>
+                        <label style={{ fontSize: "11px", color: WARM.textDim, display: "block", marginBottom: "4px" }}>
+                          {t("kindling.gradeLabel")}
+                        </label>
+                        <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
+                          {FGOS_GRADES.map((g) => (
+                            <button key={g} onClick={() => setProfile((p) => ({ ...p, grade: g }))}
+                              style={{
+                                width: "34px", height: "34px", borderRadius: "6px",
+                                border: `1.5px solid ${profile.grade === g ? WARM.sky : WARM.border}`,
+                                background: profile.grade === g ? WARM.skyGlow : "transparent",
+                                color: profile.grade === g ? WARM.sky : WARM.textMid,
+                                fontSize: "13px", cursor: "pointer",
+                                fontWeight: profile.grade === g ? 700 : 400,
+                              }}>{g}</button>
+                          ))}
+                        </div>
+                        {profile.grade && (
+                          <div style={{ fontSize: "10px", color: WARM.textFaint, marginTop: "6px", fontStyle: "italic" }}>
+                            {(() => { const b = fgosBandForGrade(profile.grade); return b ? t(`fgos.band${b.id === "noo" ? "Primary" : b.id === "ooo" ? "Basic" : "Upper"}`) : ""; })()}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </Card>
@@ -730,33 +833,33 @@ This should feel like a conversation about what they learned, not an exam.`
 
             {profileStep === 1 && (
               <Card>
-                <SectionLabel>What lights {profile.name || "them"} up? (pick up to 5)</SectionLabel>
+                <SectionLabel>{t("kindling.interestsTitle", { name: profile.name || t("kindling.them") })}</SectionLabel>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                   {SUBJECTS.map((s) => (
-                    <InterestPill key={s.id} item={s} selected={profile.interests} onClick={toggleInterest} />
+                    <InterestPill key={s.id} item={{ ...s, label: t(`subjects.${s.id}`) }} selected={profile.interests} onClick={toggleInterest} />
                   ))}
                 </div>
                 <p style={{ fontSize: "11px", color: WARM.textFaint, marginTop: "12px", fontStyle: "italic" }}>
-                  {profile.interests.length}/5 selected — lessons will weave these into every subject
+                  {t("kindling.interestsCount", { count: profile.interests.length })}
                 </p>
               </Card>
             )}
 
             {profileStep === 2 && (
               <Card>
-                <SectionLabel>Any learning needs? (select all that apply)</SectionLabel>
+                <SectionLabel>{t("kindling.needsTitle")}</SectionLabel>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                   {NEEDS.map((n) => (
-                    <InterestPill key={n.id} item={n} selected={profile.needs} onClick={toggleNeed} />
+                    <InterestPill key={n.id} item={{ ...n, label: t(`needs.${n.id}`) }} selected={profile.needs} onClick={toggleNeed} />
                   ))}
                 </div>
                 <div style={{ marginTop: "14px" }}>
                   <label style={{ fontSize: "12px", color: WARM.textMid, display: "block", marginBottom: "4px" }}>
-                    Anything else Kindling should know? (optional)
+                    {t("kindling.customNoteLabel")}
                   </label>
                   <textarea value={profile.customNote}
                     onChange={(e) => setProfile((p) => ({ ...p, customNote: e.target.value }))}
-                    placeholder="IEP goals, favorite topics to avoid, sensory preferences..."
+                    placeholder={t("kindling.customNotePlaceholder")}
                     rows={3}
                     style={{
                       width: "100%", padding: "10px 12px", borderRadius: "6px",
@@ -769,36 +872,37 @@ This should feel like a conversation about what they learned, not an exam.`
 
             {profileStep === 3 && (
               <Card>
-                <SectionLabel>Ready to kindle 🔥</SectionLabel>
+                <SectionLabel>{t("kindling.readyTitle")}</SectionLabel>
                 <div style={{ fontSize: "14px", lineHeight: 1.8, color: WARM.textMid }}>
-                  <p><strong>{profile.name}</strong> · {LEVELS.find((l) => l.id === profile.level)?.label} · {profile.language}</p>
-                  <p>Interests: {profile.interests.map((id) => SUBJECTS.find((s) => s.id === id)?.emoji + " " + SUBJECTS.find((s) => s.id === id)?.label).join(", ")}</p>
-                  <p>Needs: {profile.needs.map((id) => NEEDS.find((n) => n.id === id)?.label).join(", ")}</p>
-                  {profile.customNote && <p style={{ fontStyle: "italic" }}>Note: {profile.customNote}</p>}
+                  <p><strong>{profile.name}</strong> · {t(`levels.${profile.level}.label`)} · {profile.language}</p>
+                  <p>{t("kindling.interests")}: {profile.interests.map((id) => SUBJECTS.find((s) => s.id === id)?.emoji + " " + t(`subjects.${id}`)).join(", ")}</p>
+                  <p>{t("kindling.needs")}: {profile.needs.map((id) => t(`needs.${id}`)).join(", ")}</p>
+                  {profile.standards === "fgos" && <p>{t("kindling.standards")}: 📕 {t("philosophies.fgos.label")} · {t("kindling.gradeLabel")} {profile.grade}</p>}
+                  {profile.customNote && <p style={{ fontStyle: "italic" }}>{t("kindling.note")}: {profile.customNote}</p>}
                 </div>
               </Card>
             )}
 
             <div style={{ display: "flex", justifyContent: "space-between", marginTop: "16px", gap: "12px" }}>
               {profileStep > 0 && (
-                <Button onClick={() => setProfileStep((s) => s - 1)}>← Back</Button>
+                <Button onClick={() => setProfileStep((s) => s - 1)}>{t("kindling.back")}</Button>
               )}
               <div style={{ flex: 1 }} />
               {profileStep < 3 ? (
                 <Button primary disabled={!canProceedProfile()}
                   onClick={() => setProfileStep((s) => s + 1)}>
-                  Continue →
+                  {t("kindling.continue")}
                 </Button>
               ) : (
                 <Button primary onClick={generateLesson}>
-                  🔥 Generate Lesson
+                  {t("kindling.generateLesson")}
                 </Button>
               )}
             </div>
 
             {history.length > 0 && profileStep === 0 && (
               <div style={{ marginTop: "24px" }}>
-                <SectionLabel>Previous Sessions ({history.length})</SectionLabel>
+                <SectionLabel>{t("kindling.previousSessions", { count: history.length })}</SectionLabel>
                 {history.map((h, i) => (
                   <div key={i} style={{
                     padding: "10px 14px", borderRadius: "6px",
@@ -816,14 +920,14 @@ This should feel like a conversation about what they learned, not an exam.`
         {/* ── LESSON ── */}
         {phase === "lesson" && (
           <div style={{ animation: "fadeIn 0.4s ease" }}>
-            <StepIndicator current={0} total={3} labels={["Lesson", "Assignment", "Assessment"]} />
-            <ContentBlock title="Today's Lesson" icon="📖" content={lesson}
-              color={WARM.ember} loading={loading.lesson} />
+            <StepIndicator current={0} total={3} labels={[t("kindling.stepLesson"), t("kindling.stepAssignment"), t("kindling.stepAssessment")]} />
+            <ContentBlock title={t("kindling.todaysLesson")} icon="📖" content={lesson}
+              color={WARM.ember} loading={loading.lesson} loadingLabel={t("kindling.preparing")} />
             {lesson && !loading.lesson && (
               <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end" }}>
-                <Button onClick={() => { setPhase("profile"); setProfileStep(3); }}>← Profile</Button>
+                <Button onClick={() => { setPhase("profile"); setProfileStep(3); }}>{t("kindling.toProfile")}</Button>
                 <Button primary onClick={() => { setPhase("assignment"); generateAssignment(); }}>
-                  Create Assignment →
+                  {t("kindling.createAssignment")}
                 </Button>
               </div>
             )}
@@ -833,15 +937,15 @@ This should feel like a conversation about what they learned, not an exam.`
         {/* ── ASSIGNMENT ── */}
         {phase === "assignment" && (
           <div style={{ animation: "fadeIn 0.4s ease" }}>
-            <StepIndicator current={1} total={3} labels={["Lesson", "Assignment", "Assessment"]} />
-            <ContentBlock title="Today's Lesson" icon="📖" content={lesson} color={WARM.ember} />
-            <ContentBlock title="Assignment" icon="✏️" content={assignment}
-              color={WARM.forest} loading={loading.assignment} />
+            <StepIndicator current={1} total={3} labels={[t("kindling.stepLesson"), t("kindling.stepAssignment"), t("kindling.stepAssessment")]} />
+            <ContentBlock title={t("kindling.todaysLesson")} icon="📖" content={lesson} color={WARM.ember} />
+            <ContentBlock title={t("kindling.assignment")} icon="✏️" content={assignment}
+              color={WARM.forest} loading={loading.assignment} loadingLabel={t("kindling.preparing")} />
             {assignment && !loading.assignment && (
               <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end" }}>
-                <Button onClick={() => setPhase("lesson")}>← Lesson</Button>
+                <Button onClick={() => setPhase("lesson")}>{t("kindling.toLesson")}</Button>
                 <Button primary onClick={() => { setPhase("assessment"); generateAssessment(); }}>
-                  Create Assessment →
+                  {t("kindling.createAssessment")}
                 </Button>
               </div>
             )}
@@ -851,25 +955,25 @@ This should feel like a conversation about what they learned, not an exam.`
         {/* ── ASSESSMENT ── */}
         {phase === "assessment" && (
           <div style={{ animation: "fadeIn 0.4s ease" }}>
-            <StepIndicator current={2} total={3} labels={["Lesson", "Assignment", "Assessment"]} />
-            <ContentBlock title="Today's Lesson" icon="📖" content={lesson} color={WARM.ember} />
-            <ContentBlock title="Assignment" icon="✏️" content={assignment} color={WARM.forest} />
-            <ContentBlock title="Growth Assessment" icon="🌱" content={assessment}
-              color={WARM.sky} loading={loading.assessment} />
+            <StepIndicator current={2} total={3} labels={[t("kindling.stepLesson"), t("kindling.stepAssignment"), t("kindling.stepAssessment")]} />
+            <ContentBlock title={t("kindling.todaysLesson")} icon="📖" content={lesson} color={WARM.ember} />
+            <ContentBlock title={t("kindling.assignment")} icon="✏️" content={assignment} color={WARM.forest} />
+            <ContentBlock title={t("kindling.growthAssessment")} icon="🌱" content={assessment}
+              color={WARM.sky} loading={loading.assessment} loadingLabel={t("kindling.preparing")} />
             {assessment && !loading.assessment && (
               <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end", flexWrap: "wrap" }}>
-                <Button onClick={() => setPhase("assignment")}>← Assignment</Button>
+                <Button onClick={() => setPhase("assignment")}>{t("kindling.toAssignment")}</Button>
                 <Button onClick={generateLesson} style={{ borderColor: WARM.ember, color: WARM.ember }}>
-                  🔥 New Lesson (same student)
+                  {t("kindling.newLessonSameStudent")}
                 </Button>
                 {onSendToPlanner && (
                   <Button onClick={() => onSendToPlanner({ profile: { ...profile }, lesson, assignment, assessment })}
                     style={{ borderColor: WARM.gold, color: WARM.gold }}>
-                    📤 Send to Planner
+                    {t("kindling.sendToPlanner")}
                   </Button>
                 )}
                 <Button primary onClick={saveAndReset}>
-                  Save & New Student →
+                  {t("kindling.saveAndNew")}
                 </Button>
               </div>
             )}
@@ -882,9 +986,9 @@ This should feel like a conversation about what they learned, not an exam.`
           borderTop: `1px solid ${WARM.border}`, textAlign: "center",
         }}>
           <p style={{ fontSize: "10px", color: WARM.textFaint, lineHeight: 1.6, fontStyle: "italic" }}>
-            Kindling — Educational Equality for All<br />
-            Built on a sofa in Stuart, Florida<br />
-            Because every student deserves the frontier, not the floor.<br />
+            {t("kindling.footer1")}<br />
+            {t("app.builtOn")}<br />
+            {t("kindling.footer2")}<br />
             🔥 🍵
           </p>
         </footer>
