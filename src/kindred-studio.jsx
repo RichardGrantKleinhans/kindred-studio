@@ -1,6 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import Kindling from "./kindling";
 import Hearthstone from "./Hearthstone";
+import { UI_LANGUAGES, setUiLanguage } from "./i18n";
+import { kvGet, makeDebouncedSaver, eraseAll, STORAGE_KEYS } from "./lib/persist";
+import fgos from "./curriculum/fgos.json";
 
 // ============================================================
 // KINDRED STUDIO — Unified Educational Platform
@@ -304,7 +308,27 @@ function Btn({ children, onClick, primary, disabled, small, color, style }) {
 }
 
 // ── Login Screen ──
+function LanguageSelector({ compact }) {
+  const { i18n } = useTranslation();
+  return (
+    <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>
+      {UI_LANGUAGES.map(l => (
+        <button key={l.code} onClick={() => setUiLanguage(l.code)} style={{
+          padding: compact ? "3px 8px" : "5px 12px", borderRadius: "12px",
+          border: `1px solid ${i18n.language === l.code ? K.ember : K.border}`,
+          background: i18n.language === l.code ? K.emberGlow : "transparent",
+          color: i18n.language === l.code ? K.ember : K.textDim,
+          fontSize: compact ? "10px" : "11px", cursor: "pointer",
+          fontFamily: "'DM Sans', sans-serif",
+          fontWeight: i18n.language === l.code ? 700 : 400,
+        }}>{l.flag} {l.label}</button>
+      ))}
+    </div>
+  );
+}
+
 function LoginScreen({ onLogin }) {
+  const { t } = useTranslation();
   const [mode, setMode] = useState("teacher"); // teacher | student | parent
   const [passphrase, setPassphrase] = useState("");
   const [code, setCode] = useState("");
@@ -322,12 +346,12 @@ function LoginScreen({ onLogin }) {
           <div style={{
             fontSize: "8px", letterSpacing: "0.4em", textTransform: "uppercase",
             color: K.textFaint, marginBottom: "6px",
-          }}>Educational Equality for All</div>
+          }}>{t("app.tagline")}</div>
           <h1 style={{ fontSize: "24px", fontWeight: 700, color: K.text, margin: "0 0 4px" }}>
             🔥 Kindred Studio
           </h1>
           <p style={{ fontSize: "11px", color: K.textDim, fontStyle: "italic", margin: 0 }}>
-            No passwords stored. No tracking. Just your key.
+            {t("login.noPasswords")}
           </p>
         </div>
 
@@ -337,9 +361,9 @@ function LoginScreen({ onLogin }) {
           background: K.bg2, borderRadius: "8px", padding: "3px",
         }}>
           {[
-            { id: "teacher", label: "Teacher", icon: "📚" },
-            { id: "student", label: "Student", icon: "🎒" },
-            { id: "parent", label: "Parent", icon: "🏡" },
+            { id: "teacher", label: t("login.teacher"), icon: "📚" },
+            { id: "student", label: t("login.student"), icon: "🎒" },
+            { id: "parent", label: t("login.parent"), icon: "🏡" },
           ].map(r => (
             <button key={r.id} onClick={() => setMode(r.id)} style={{
               flex: 1, padding: "10px 8px", borderRadius: "6px",
@@ -366,24 +390,23 @@ function LoginScreen({ onLogin }) {
                 fontSize: "10px", color: K.textFaint, marginBottom: "12px",
                 lineHeight: 1.6, fontStyle: "italic",
               }}>
-                Your passphrase generates a unique cryptographic key.
-                Same passphrase = same key on any device. Nothing is stored.
+                {t("login.teacherHint")}
               </div>
               <Inp value={passphrase} onChange={setPassphrase}
-                placeholder="Enter your passphrase"
+                placeholder={t("login.passphrasePlaceholder")}
                 type="password" />
               <div style={{ marginTop: "14px" }}>
                 <Btn primary onClick={() => onLogin("teacher", passphrase)}
                   disabled={passphrase.length < 8}
                   style={{ width: "100%" }}>
-                  🔑 Enter Studio
+                  {t("login.enterStudio")}
                 </Btn>
               </div>
               {passphrase.length > 0 && passphrase.length < 8 && (
                 <div style={{
                   fontSize: "10px", color: K.rose, marginTop: "8px",
                   textAlign: "center",
-                }}>Passphrase must be at least 8 characters</div>
+                }}>{t("login.passphraseTooShort")}</div>
               )}
             </>
           )}
@@ -394,16 +417,15 @@ function LoginScreen({ onLogin }) {
                 fontSize: "10px", color: K.textFaint, marginBottom: "12px",
                 lineHeight: 1.6, fontStyle: "italic",
               }}>
-                Enter the access code your teacher gave you.
-                No account needed. No email. Just the code.
+                {t("login.studentHint")}
               </div>
               <Inp value={code} onChange={setCode}
-                placeholder="Access code" />
+                placeholder={t("login.accessCodePlaceholder")} />
               <div style={{ marginTop: "14px" }}>
                 <Btn primary onClick={() => onLogin("student", code)}
                   disabled={!code} color={K.sage}
                   style={{ width: "100%" }}>
-                  🎒 Start Learning
+                  {t("login.startLearning")}
                 </Btn>
               </div>
             </>
@@ -415,16 +437,15 @@ function LoginScreen({ onLogin }) {
                 fontSize: "10px", color: K.textFaint, marginBottom: "12px",
                 lineHeight: 1.6, fontStyle: "italic",
               }}>
-                Enter the view code to see your child's progress.
-                Read-only access. No data collected.
+                {t("login.parentHint")}
               </div>
               <Inp value={code} onChange={setCode}
-                placeholder="View code" />
+                placeholder={t("login.viewCodePlaceholder")} />
               <div style={{ marginTop: "14px" }}>
                 <Btn primary onClick={() => onLogin("parent", code)}
                   disabled={!code} color={K.plum}
                   style={{ width: "100%" }}>
-                  🏡 View Progress
+                  {t("login.viewProgress")}
                 </Btn>
               </div>
             </>
@@ -441,18 +462,22 @@ function LoginScreen({ onLogin }) {
             fontSize: "9px", letterSpacing: "0.1em", color: K.textFaint,
             lineHeight: 1.6,
           }}>
-            🔐 Crypto Cookie Authentication<br />
-            ECDSA P-256 · Quantum-resistant architecture ready<br />
-            Per-site keys · Ephemeral sessions · Zero PII stored<br />
-            <span style={{ color: K.sage }}>FERPA · COPPA · GDPR compliant by design</span>
+            {t("login.securityBadge1")}<br />
+            {t("login.securityBadge2")}<br />
+            {t("login.securityBadge3")}<br />
+            <span style={{ color: K.sage }}>{t("login.securityBadge4")}</span>
           </div>
+        </div>
+
+        <div style={{ marginTop: "16px" }}>
+          <LanguageSelector />
         </div>
 
         <div style={{
           textAlign: "center", marginTop: "12px",
           fontSize: "9px", color: K.textFaint, fontStyle: "italic",
         }}>
-          Built on a sofa in Stuart, Florida 🔥 🍵
+          {t("app.builtOn")}
         </div>
       </div>
     </div>
@@ -460,7 +485,8 @@ function LoginScreen({ onLogin }) {
 }
 
 // ── Teacher Dashboard ──
-function TeacherDashboard({ session, onLogout, onNavigate }) {
+function TeacherDashboard({ session, onLogout, onNavigate, onEraseLocal }) {
+  const { t } = useTranslation();
   const [accessCodes, setAccessCodes] = useState([]);
 
   const generateAccessCode = () => {
@@ -491,9 +517,9 @@ function TeacherDashboard({ session, onLogout, onNavigate }) {
         }}>
           <div style={{ fontSize: "20px", marginBottom: "6px" }}>🔥</div>
           <div style={{ fontSize: "13px", fontWeight: 700, color: K.ember,
-            fontFamily: "'Libre Baskerville', Georgia, serif" }}>Kindling</div>
+            fontFamily: "'Libre Baskerville', Georgia, serif" }}>{t("dashboard.kindling")}</div>
           <div style={{ fontSize: "10px", color: K.textDim, marginTop: "2px" }}>
-            Generate lessons
+            {t("dashboard.kindlingDesc")}
           </div>
         </button>
         <button onClick={() => onNavigate("planner")} style={{
@@ -503,9 +529,9 @@ function TeacherDashboard({ session, onLogout, onNavigate }) {
         }}>
           <div style={{ fontSize: "20px", marginBottom: "6px" }}>🪨</div>
           <div style={{ fontSize: "13px", fontWeight: 700, color: K.gold,
-            fontFamily: "'Libre Baskerville', Georgia, serif" }}>Planner</div>
+            fontFamily: "'Libre Baskerville', Georgia, serif" }}>{t("dashboard.planner")}</div>
           <div style={{ fontSize: "10px", color: K.textDim, marginTop: "2px" }}>
-            Build & structure
+            {t("dashboard.plannerDesc")}
           </div>
         </button>
         <button onClick={() => onNavigate("classroom")} style={{
@@ -515,9 +541,9 @@ function TeacherDashboard({ session, onLogout, onNavigate }) {
         }}>
           <div style={{ fontSize: "20px", marginBottom: "6px" }}>🏫</div>
           <div style={{ fontSize: "13px", fontWeight: 700, color: K.sage,
-            fontFamily: "'Libre Baskerville', Georgia, serif" }}>Classroom</div>
+            fontFamily: "'Libre Baskerville', Georgia, serif" }}>{t("dashboard.classroom")}</div>
           <div style={{ fontSize: "10px", color: K.textDim, marginTop: "2px" }}>
-            Manage & assess
+            {t("dashboard.classroomDesc")}
           </div>
         </button>
       </div>
@@ -532,18 +558,18 @@ function TeacherDashboard({ session, onLogout, onNavigate }) {
           fontSize: "10px", letterSpacing: "0.12em", textTransform: "uppercase",
           color: K.textFaint, fontWeight: 600, marginBottom: "12px",
           fontFamily: "'DM Sans', sans-serif",
-        }}>Access Codes</div>
+        }}>{t("dashboard.accessCodes")}</div>
         <div style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
           <Btn small onClick={generateAccessCode} color={K.sage}>
-            + Student Code
+            {t("dashboard.addStudentCode")}
           </Btn>
           <Btn small onClick={generateParentCode} color={K.plum}>
-            + Parent Code
+            {t("dashboard.addParentCode")}
           </Btn>
         </div>
         {accessCodes.length === 0 && (
           <div style={{ fontSize: "12px", color: K.textFaint, fontStyle: "italic" }}>
-            Generate codes for students and parents to access their views
+            {t("dashboard.noCodes")}
           </div>
         )}
         {accessCodes.map((ac, i) => (
@@ -571,20 +597,28 @@ function TeacherDashboard({ session, onLogout, onNavigate }) {
       }}>
         <div>
           <div style={{ fontSize: "9px", color: K.textFaint, fontFamily: "'DM Sans', sans-serif" }}>
-            🔐 Session active · Key rotating every 5 min
+            {t("dashboard.sessionInfo")}
           </div>
           <div style={{ fontSize: "8px", color: K.textFaint, fontFamily: "'DM Sans', monospace", marginTop: "2px" }}>
             fp: {session?.fingerprint || "..."}
           </div>
         </div>
-        <Btn small onClick={onLogout} color={K.rose}>Logout</Btn>
+        <div style={{ display: "flex", gap: "6px" }}>
+          <Btn small onClick={onEraseLocal} color={K.textDim}>{t("dashboard.eraseLocal")}</Btn>
+          <Btn small onClick={onLogout} color={K.rose}>{t("dashboard.logout")}</Btn>
+        </div>
       </div>
+      <div style={{
+        fontSize: "9px", color: K.textFaint, fontStyle: "italic",
+        textAlign: "center", marginTop: "8px",
+      }}>{t("dashboard.localNote")}</div>
     </div>
   );
 }
 
 // ── Student View (placeholder) ──
 function StudentView({ session, onLogout }) {
+  const { t } = useTranslation();
   return (
     <div style={{
       textAlign: "center", padding: "40px 20px",
@@ -592,14 +626,13 @@ function StudentView({ session, onLogout }) {
     }}>
       <div style={{ fontSize: "40px", marginBottom: "12px" }}>🎒</div>
       <h2 style={{ fontSize: "18px", color: K.text, marginBottom: "8px" }}>
-        Welcome, Student
+        {t("studentView.welcome")}
       </h2>
-      <p style={{ fontSize: "13px", color: K.textDim, lineHeight: 1.6 }}>
-        Your teacher will assign lessons here.<br />
-        Everything is personalized for you.
+      <p style={{ fontSize: "13px", color: K.textDim, lineHeight: 1.6, whiteSpace: "pre-line" }}>
+        {t("studentView.body")}
       </p>
       <div style={{ marginTop: "20px" }}>
-        <Btn small onClick={onLogout} color={K.rose}>Leave</Btn>
+        <Btn small onClick={onLogout} color={K.rose}>{t("studentView.leave")}</Btn>
       </div>
     </div>
   );
@@ -607,6 +640,7 @@ function StudentView({ session, onLogout }) {
 
 // ── Parent View (placeholder) ──
 function ParentView({ session, onLogout }) {
+  const { t } = useTranslation();
   return (
     <div style={{
       textAlign: "center", padding: "40px 20px",
@@ -614,14 +648,13 @@ function ParentView({ session, onLogout }) {
     }}>
       <div style={{ fontSize: "40px", marginBottom: "12px" }}>🏡</div>
       <h2 style={{ fontSize: "18px", color: K.text, marginBottom: "8px" }}>
-        Parent View
+        {t("parentView.title")}
       </h2>
-      <p style={{ fontSize: "13px", color: K.textDim, lineHeight: 1.6 }}>
-        Read-only access to your child's progress.<br />
-        No data is collected. This session is ephemeral.
+      <p style={{ fontSize: "13px", color: K.textDim, lineHeight: 1.6, whiteSpace: "pre-line" }}>
+        {t("parentView.body")}
       </p>
       <div style={{ marginTop: "20px" }}>
-        <Btn small onClick={onLogout} color={K.rose}>Leave</Btn>
+        <Btn small onClick={onLogout} color={K.rose}>{t("parentView.leave")}</Btn>
       </div>
     </div>
   );
@@ -629,19 +662,40 @@ function ParentView({ session, onLogout }) {
 
 // ── Classroom Mode ──
 const ASSESSMENT_LENSES = [
-  { id: "kindred", label: "Kindred", icon: "🔥", fields: ["curiosity", "connection", "creativity", "engagement"] },
-  { id: "finnish", label: "Finnish", icon: "🇫🇮", fields: ["growth_narrative", "wellbeing", "transversal"] },
-  { id: "montessori", label: "Montessori", icon: "🧸", fields: ["mastery_level", "independence", "concentration"] },
-  { id: "competency", label: "Competency", icon: "📊", fields: ["skill_proficiency", "evidence", "pace"] },
-  { id: "waldorf", label: "Waldorf", icon: "🌈", fields: ["artistic_integration", "developmental_stage", "narrative"] },
-  { id: "forest", label: "Forest School", icon: "🌲", fields: ["resilience", "risk_taking", "nature_connection"] },
+  { id: "kindred", icon: "🔥", fields: ["curiosity", "connection", "creativity", "engagement"] },
+  { id: "finnish", icon: "🇫🇮", fields: ["growth_narrative", "wellbeing", "transversal"] },
+  { id: "montessori", icon: "🧸", fields: ["mastery_level", "independence", "concentration"] },
+  { id: "competency", icon: "📊", fields: ["skill_proficiency", "evidence", "pace"] },
+  { id: "waldorf", icon: "🌈", fields: ["artistic_integration", "developmental_stage", "narrative"] },
+  { id: "forest", icon: "🌲", fields: ["resilience", "risk_taking", "nature_connection"] },
+  // FGOS lens mirrors the three result types of the Russian standard
+  { id: "fgos", icon: "📕", fields: fgos.assessment_lens.fields },
 ];
+// Lenses where fields are narrative text, not 1–5 scales
+const NARRATIVE_LENSES = { finnish: true, waldorf: true };
+const NARRATIVE_FIELDS = new Set(fgos.assessment_lens.narrative_fields);
+
+const classroomSaver = makeDebouncedSaver(STORAGE_KEYS.classroom);
 
 function ClassroomView({ session }) {
+  const { t } = useTranslation();
   const [classroom, setClassroom] = useState({
     name: "", philosophy: "kindred", students: [], topic: "", assessmentLens: "kindred",
   });
   const [tab, setTab] = useState("roster");
+  const [hydrated, setHydrated] = useState(false);
+
+  // Resume classroom state after iOS tab suspension / reload.
+  // On-device only — see persist.js privacy contract.
+  useEffect(() => {
+    kvGet(STORAGE_KEYS.classroom).then(saved => {
+      if (saved && saved.students) setClassroom(saved);
+      setHydrated(true);
+    });
+  }, []);
+  useEffect(() => {
+    if (hydrated) classroomSaver(classroom);
+  }, [classroom, hydrated]);
   const [addingStudent, setAddingStudent] = useState(false);
   const [newStudent, setNewStudent] = useState({ name: "", level: "upper", language: "English", interests: [], needs: [] });
   const [generatedLessons, setGeneratedLessons] = useState({});
@@ -680,19 +734,19 @@ function ClassroomView({ session }) {
     <div style={{ animation: "fadeIn 0.3s ease" }}>
       {/* Header */}
       <div style={{ background: K.surface, border: `1px solid ${K.border}`, borderRadius: "8px", padding: "14px", boxShadow: K.shadow, marginBottom: "12px" }}>
-        <div style={{ marginBottom: "8px" }}>{sinp(classroom.name, v => setClassroom(c => ({ ...c, name: v })), "Classroom name...")}</div>
+        <div style={{ marginBottom: "8px" }}>{sinp(classroom.name, v => setClassroom(c => ({ ...c, name: v })), t("classroom.namePlaceholder"))}</div>
         <select value={classroom.philosophy} onChange={e => setClassroom(c => ({ ...c, philosophy: e.target.value }))}
           style={{ width: "100%", padding: "8px", borderRadius: "5px", border: `1px solid ${K.border}`, background: K.bg, fontSize: "12px", color: K.text, outline: "none" }}>
-          {[["kindred","🔥 Kindred"],["finnish","🇫🇮 Finnish"],["montessori","🧸 Montessori"],["reggio","🎨 Reggio Emilia"],["waldorf","🌈 Waldorf"],["forest","🌲 Forest School"],["swedish","🇸🇪 Swedish"],["norwegian","🇳🇴 Norwegian"],["nz","🇳🇿 Te Whāriki"],["ib","🌐 IB"],["competency","📊 Competency"],["classical","📜 Classical"]].map(([v,l]) =>
-            <option key={v} value={v}>{l}</option>
+          {[["kindred","🔥"],["finnish","🇫🇮"],["montessori","🧸"],["reggio","🎨"],["waldorf","🌈"],["forest","🌲"],["swedish","🇸🇪"],["norwegian","🇳🇴"],["nz","🇳🇿"],["ib","🌐"],["competency","📊"],["classical","📜"],["fgos","📕"]].map(([v,icon]) =>
+            <option key={v} value={v}>{icon} {t(`philosophies.${v}.label`)}</option>
           )}
         </select>
-        <div style={{ fontSize: "9px", color: K.textFaint, marginTop: "6px" }}>Philosophy shapes generation and assessment defaults</div>
+        <div style={{ fontSize: "9px", color: K.textFaint, marginTop: "6px" }}>{t("classroom.philosophyNote")}</div>
       </div>
 
       {/* Tabs */}
       <div style={{ display: "flex", gap: "4px", marginBottom: "12px" }}>
-        {[["roster",`👥 Roster (${classroom.students.length})`],["generate","🔥 Generate"],["assess","📊 Assess"]].map(([id,label]) => (
+        {[["roster", t("classroom.tabRoster", { count: classroom.students.length })],["generate", t("classroom.tabGenerate")],["assess", t("classroom.tabAssess")]].map(([id,label]) => (
           <button key={id} onClick={() => setTab(id)} style={{
             flex: 1, padding: "10px 8px", borderRadius: "6px", border: `1px solid ${tab === id ? K.sage : K.border}`,
             background: tab === id ? "rgba(74,122,86,0.1)" : "transparent", cursor: "pointer",
@@ -715,18 +769,18 @@ function ClassroomView({ session }) {
         {addingStudent ? (
           <div style={{ background: K.surface, border: `1px solid ${K.sage}`, borderRadius: "8px", padding: "14px", marginTop: "8px", boxShadow: K.shadow }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              {sinp(newStudent.name, v => setNewStudent(s => ({ ...s, name: v })), "Student name...")}
+              {sinp(newStudent.name, v => setNewStudent(s => ({ ...s, name: v })), t("classroom.studentNamePlaceholder"))}
               <div style={{ display: "flex", gap: "6px" }}>
                 <select value={newStudent.level} onChange={e => setNewStudent(s => ({ ...s, level: e.target.value }))}
                   style={{ flex: 1, padding: "8px", borderRadius: "5px", border: `1px solid ${K.border}`, background: K.bg, fontSize: "12px", color: K.text, outline: "none" }}>
-                  {[["pre-k","Pre-K"],["early","Early Elem"],["upper","Upper Elem"],["middle","Middle"],["high","High School"],["adult","Adult"]].map(([v,l]) => <option key={v} value={v}>{l}</option>)}
+                  {["pre-k","early","upper","middle","high","adult"].map(v => <option key={v} value={v}>{t(`levelsShort.${v}`)}</option>)}
                 </select>
                 <select value={newStudent.language} onChange={e => setNewStudent(s => ({ ...s, language: e.target.value }))}
                   style={{ flex: 1, padding: "8px", borderRadius: "5px", border: `1px solid ${K.border}`, background: K.bg, fontSize: "12px", color: K.text, outline: "none" }}>
                   {["English","Spanish","Japanese","French","German","Mandarin","Cherokee (ᏣᎳᎩ)","Finnish","Swedish","Norwegian","Farsi","Irish","Övdalsk","Māori"].map(l => <option key={l} value={l}>{l}</option>)}
                 </select>
               </div>
-              {sinp(newStudent.interests.join(", "), v => setNewStudent(s => ({ ...s, interests: v.split(",").map(i => i.trim()).filter(Boolean) })), "Interests (comma separated)...")}
+              {sinp(newStudent.interests.join(", "), v => setNewStudent(s => ({ ...s, interests: v.split(",").map(i => i.trim()).filter(Boolean) })), t("classroom.interestsPlaceholder"))}
               <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
                 {["visual","auditory","kinesthetic","adhd","dyslexia","esl","gifted","anxiety","autism","trauma","bullied"].map(n => (
                   <button key={n} onClick={() => setNewStudent(s => ({ ...s, needs: s.needs.includes(n) ? s.needs.filter(x => x !== n) : [...s.needs, n] }))} style={{
@@ -734,26 +788,26 @@ function ClassroomView({ session }) {
                     border: `1px solid ${newStudent.needs.includes(n) ? K.ember : K.border}`,
                     background: newStudent.needs.includes(n) ? K.emberGlow : "transparent",
                     color: newStudent.needs.includes(n) ? K.ember : K.textDim,
-                  }}>{n}</button>
+                  }}>{t(`needs.${n}`)}</button>
                 ))}
               </div>
               <div style={{ display: "flex", gap: "6px" }}>
-                <Btn small onClick={addStudent} color={K.sage}>Add Student</Btn>
-                <Btn small onClick={() => setAddingStudent(false)} color={K.textDim}>Cancel</Btn>
+                <Btn small onClick={addStudent} color={K.sage}>{t("classroom.addStudent")}</Btn>
+                <Btn small onClick={() => setAddingStudent(false)} color={K.textDim}>{t("classroom.cancel")}</Btn>
               </div>
             </div>
           </div>
         ) : (
-          <Btn small onClick={() => setAddingStudent(true)} color={K.sage} style={{ marginTop: "8px", width: "100%" }}>+ Add Student</Btn>
+          <Btn small onClick={() => setAddingStudent(true)} color={K.sage} style={{ marginTop: "8px", width: "100%" }}>{t("classroom.addStudentBtn")}</Btn>
         )}
       </div>)}
 
       {/* Generate */}
       {tab === "generate" && (<div>
         <div style={{ background: K.surface, border: `1px solid ${K.border}`, borderRadius: "8px", padding: "14px", marginBottom: "12px", boxShadow: K.shadow }}>
-          <div style={{ marginBottom: "8px" }}>{sinp(classroom.topic, v => setClassroom(c => ({ ...c, topic: v })), "Today's topic...")}</div>
-          <Btn primary onClick={generateForClass} style={{ width: "100%" }}>🔥 Generate for {classroom.students.length} student{classroom.students.length !== 1 ? "s" : ""}</Btn>
-          {classroom.students.length === 0 && <div style={{ fontSize: "10px", color: K.rose, marginTop: "6px", textAlign: "center" }}>Add students in Roster first</div>}
+          <div style={{ marginBottom: "8px" }}>{sinp(classroom.topic, v => setClassroom(c => ({ ...c, topic: v })), t("classroom.topicPlaceholder"))}</div>
+          <Btn primary onClick={generateForClass} style={{ width: "100%" }}>{t("classroom.generateFor", { count: classroom.students.length })}</Btn>
+          {classroom.students.length === 0 && <div style={{ fontSize: "10px", color: K.rose, marginTop: "6px", textAlign: "center" }}>{t("classroom.addStudentsFirst")}</div>}
         </div>
         {Object.keys(generatedLessons).length > 0 && classroom.students.map(s => {
           const lesson = generatedLessons[s.id];
@@ -762,7 +816,7 @@ function ClassroomView({ session }) {
             <div key={s.id} style={{ background: K.surface, border: `1px solid ${K.border}`, borderLeft: `3px solid ${K.ember}`, borderRadius: "6px", marginBottom: "8px", boxShadow: K.shadow, overflow: "hidden" }}>
               <div style={{ padding: "8px 12px", borderBottom: `1px solid ${K.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span style={{ fontSize: "12px", fontWeight: 700, color: K.ember }}>{s.name}</span>
-                <span style={{ fontSize: "9px", padding: "2px 8px", borderRadius: "10px", background: "rgba(160,138,42,0.15)", color: K.gold }}>demo</span>
+                <span style={{ fontSize: "9px", padding: "2px 8px", borderRadius: "10px", background: "rgba(160,138,42,0.15)", color: K.gold }}>{t("classroom.demo")}</span>
               </div>
               <div style={{ padding: "10px 12px", fontSize: "11px", color: K.textMid, whiteSpace: "pre-wrap", lineHeight: 1.5, fontFamily: "'DM Sans', sans-serif", maxHeight: "200px", overflow: "auto" }}>{lesson.content}</div>
             </div>
@@ -773,7 +827,7 @@ function ClassroomView({ session }) {
       {/* Assess */}
       {tab === "assess" && (<div>
         <div style={{ background: K.surface, border: `1px solid ${K.border}`, borderRadius: "8px", padding: "12px", marginBottom: "12px", boxShadow: K.shadow }}>
-          <div style={{ fontSize: "10px", letterSpacing: "0.1em", textTransform: "uppercase", color: K.textFaint, marginBottom: "8px", fontFamily: "'DM Sans', sans-serif" }}>Assessment Lens</div>
+          <div style={{ fontSize: "10px", letterSpacing: "0.1em", textTransform: "uppercase", color: K.textFaint, marginBottom: "8px", fontFamily: "'DM Sans', sans-serif" }}>{t("classroom.assessmentLens")}</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
             {ASSESSMENT_LENSES.map(l => (
               <button key={l.id} onClick={() => setClassroom(c => ({ ...c, assessmentLens: l.id }))} style={{
@@ -782,22 +836,22 @@ function ClassroomView({ session }) {
                 background: classroom.assessmentLens === l.id ? "rgba(74,122,86,0.12)" : "transparent",
                 color: classroom.assessmentLens === l.id ? K.sage : K.textDim,
                 fontWeight: classroom.assessmentLens === l.id ? 700 : 400,
-              }}>{l.icon} {l.label}</button>
+              }}>{l.icon} {t(`lenses.${l.id}`)}</button>
             ))}
           </div>
-          <div style={{ fontSize: "9px", color: K.textFaint, marginTop: "6px" }}>Same data, different view. Switch anytime.</div>
+          <div style={{ fontSize: "9px", color: K.textFaint, marginTop: "6px" }}>{t("classroom.lensNote")}</div>
         </div>
         {classroom.students.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "30px", color: K.textFaint, fontSize: "12px" }}>Add students in Roster first</div>
+          <div style={{ textAlign: "center", padding: "30px", color: K.textFaint, fontSize: "12px" }}>{t("classroom.addStudentsFirst")}</div>
         ) : classroom.students.map(s => (
           <div key={s.id} style={{ background: K.surface, border: `1px solid ${K.border}`, borderLeft: `3px solid ${K.sage}`, borderRadius: "6px", padding: "12px", marginBottom: "8px", boxShadow: K.shadow }}>
             <div style={{ fontSize: "13px", fontWeight: 700, color: K.text, marginBottom: "8px" }}>{s.name}</div>
             {currentLens.fields.map(field => (
               <div key={field} style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-                <label style={{ fontSize: "10px", color: K.textDim, width: "110px", textTransform: "capitalize", fontFamily: "'DM Sans', sans-serif" }}>{field.replace(/_/g, " ")}</label>
-                {(currentLens.id === "finnish" || currentLens.id === "waldorf") ? (
+                <label style={{ fontSize: "10px", color: K.textDim, width: "110px", fontFamily: "'DM Sans', sans-serif" }}>{t(`lensFields.${field}`, field.replace(/_/g, " "))}</label>
+                {(NARRATIVE_LENSES[currentLens.id] || NARRATIVE_FIELDS.has(field)) ? (
                   <textarea value={(assessments[s.id] || {})[field] || ""} onChange={e => updateAssessment(s.id, field, e.target.value)}
-                    placeholder="Narrative observation..." rows={2}
+                    placeholder={t("classroom.narrativePlaceholder")} rows={2}
                     style={{ flex: 1, padding: "6px 8px", borderRadius: "4px", border: `1px solid ${K.border}`, background: K.bg, fontSize: "11px", color: K.text, outline: "none", resize: "vertical", fontFamily: "'DM Sans', sans-serif" }} />
                 ) : (
                   <div style={{ flex: 1, display: "flex", gap: "3px" }}>
@@ -825,6 +879,7 @@ function ClassroomView({ session }) {
 // ============================================================
 
 export default function KindredStudio() {
+  const { t } = useTranslation();
   const { session, loading, loginTeacher, loginStudent, loginParent, logout } = useAuth();
   const [view, setView] = useState("dashboard"); // dashboard | kindling | planner | classroom
   const [toast, setToast] = useState("");
@@ -835,7 +890,7 @@ export default function KindredStudio() {
   const handleSendToPlanner = (output) => {
     setKindlingOutput(output);
     setView("planner");
-    flash("📤 Sent to Lesson Planner!");
+    flash(t("kindling.sentToPlanner"));
   };
 
   const handleLogin = async (role, credential) => {
@@ -874,26 +929,27 @@ export default function KindredStudio() {
           }}>🔥</button>
           <div>
             <div style={{ fontSize: "14px", fontWeight: 700, color: K.text }}>
-              Kindred Studio
+              {t("app.name")}
             </div>
             <div style={{
               fontSize: "8px", letterSpacing: "0.15em", textTransform: "uppercase",
               color: K.textFaint,
             }}>
-              {session.role === ROLES.TEACHER && "Teacher"}
-              {session.role === ROLES.STUDENT && "Student"}
-              {session.role === ROLES.PARENT && "Parent · Read Only"}
+              {session.role === ROLES.TEACHER && t("header.roleTeacher")}
+              {session.role === ROLES.STUDENT && t("header.roleStudent")}
+              {session.role === ROLES.PARENT && t("header.roleParent")}
             </div>
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <LanguageSelector compact />
           {session.role === ROLES.TEACHER && view !== "dashboard" && (
-            <Btn small onClick={() => setView("dashboard")}>← Dashboard</Btn>
+            <Btn small onClick={() => setView("dashboard")}>{t("header.backToDashboard")}</Btn>
           )}
           <div style={{
             width: "8px", height: "8px", borderRadius: "50%",
             background: K.sage, boxShadow: `0 0 6px ${K.sage}`,
-          }} title="Session active" />
+          }} title={t("header.sessionActive")} />
         </div>
       </header>
 
@@ -905,6 +961,7 @@ export default function KindredStudio() {
             session={session}
             onLogout={logout}
             onNavigate={setView}
+            onEraseLocal={async () => { await eraseAll(); flash(t("dashboard.eraseConfirm")); }}
           />
         )}
 
@@ -916,7 +973,7 @@ export default function KindredStudio() {
               fontSize: "9px", color: K.textFaint, fontFamily: "'DM Sans', monospace",
               textAlign: "center",
             }}>
-              🔐 PII Stripping Active · Claude sees: level, language, interests, needs · Never: name, school, diagnosis
+              {t("kindling.piiBanner")}
             </div>
             <Kindling onSendToPlanner={handleSendToPlanner} />
           </div>
@@ -931,7 +988,7 @@ export default function KindredStudio() {
                 fontSize: "11px", color: K.gold, textAlign: "center",
                 fontFamily: "'DM Sans', sans-serif",
               }}>
-                📤 Imported from Kindling — {kindlingOutput.profile?.name || "Student"}'s lesson loaded into blocks
+                {t("kindling.importedFromKindling", { name: kindlingOutput.profile?.name || t("login.student") })}
               </div>
             )}
             <Hearthstone initialFromKindling={kindlingOutput} />
@@ -957,9 +1014,9 @@ export default function KindredStudio() {
           borderTop: `1px solid ${K.border}`, textAlign: "center",
         }}>
           <p style={{ fontSize: "9px", color: K.textFaint, lineHeight: 1.6, fontStyle: "italic" }}>
-            Kindred Studio — Educational Equality for All<br />
-            🔐 Crypto Cookie Auth · Quantum-resistant ready<br />
-            Built on a sofa in Stuart, Florida 🔥 🍵
+            {t("app.name")} — {t("app.tagline")}<br />
+            {t("app.footerAuth")}<br />
+            {t("app.builtOn")}
           </p>
         </footer>
       </main>

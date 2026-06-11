@@ -1,0 +1,471 @@
+{
+  "app": {
+    "name": "Kindred Studio",
+    "tagline": "Educational Equality for All",
+    "builtOn": "Built on a sofa in Stuart, Florida 🔥 🍵",
+    "footerAuth": "🔐 Crypto Cookie Auth · Quantum-resistant ready"
+  },
+  "login": {
+    "noPasswords": "No passwords stored. No tracking. Just your key.",
+    "teacher": "Teacher",
+    "student": "Student",
+    "parent": "Parent",
+    "teacherHint": "Your passphrase generates a unique cryptographic key. Same passphrase = same key on any device. Nothing is stored.",
+    "studentHint": "Enter the access code your teacher gave you. No account needed. No email. Just the code.",
+    "parentHint": "Enter the view code to see your child's progress. Read-only access. No data collected.",
+    "passphrasePlaceholder": "Enter your passphrase",
+    "accessCodePlaceholder": "Access code",
+    "viewCodePlaceholder": "View code",
+    "enterStudio": "🔑 Enter Studio",
+    "startLearning": "🎒 Start Learning",
+    "viewProgress": "🏡 View Progress",
+    "passphraseTooShort": "Passphrase must be at least 8 characters",
+    "securityBadge1": "🔐 Crypto Cookie Authentication",
+    "securityBadge2": "ECDSA P-256 · Quantum-resistant architecture ready",
+    "securityBadge3": "Per-site keys · Ephemeral sessions · Zero PII stored",
+    "securityBadge4": "FERPA · COPPA · GDPR compliant by design",
+    "uiLanguage": "Interface language"
+  },
+  "header": {
+    "roleTeacher": "Teacher",
+    "roleStudent": "Student",
+    "roleParent": "Parent · Read Only",
+    "backToDashboard": "← Dashboard",
+    "sessionActive": "Session active"
+  },
+  "dashboard": {
+    "kindling": "Kindling",
+    "kindlingDesc": "Generate lessons",
+    "planner": "Planner",
+    "plannerDesc": "Build & structure",
+    "classroom": "Classroom",
+    "classroomDesc": "Manage & assess",
+    "accessCodes": "Access Codes",
+    "addStudentCode": "+ Student Code",
+    "addParentCode": "+ Parent Code",
+    "noCodes": "Generate codes for students and parents to access their views",
+    "sessionInfo": "🔐 Session active · Key rotating every 5 min",
+    "logout": "Logout",
+    "eraseLocal": "Erase local drafts",
+    "eraseConfirm": "Local drafts erased from this device",
+    "localNote": "Drafts live only on this device. Nothing is synced or uploaded."
+  },
+  "studentView": {
+    "welcome": "Welcome, Student",
+    "body": "Your teacher will assign lessons here.\nEverything is personalized for you.",
+    "leave": "Leave"
+  },
+  "parentView": {
+    "title": "Parent View",
+    "body": "Read-only access to your child's progress.\nNo data is collected. This session is ephemeral.",
+    "leave": "Leave"
+  },
+  "classroom": {
+    "namePlaceholder": "Classroom name...",
+    "philosophyNote": "Philosophy shapes generation and assessment defaults",
+    "tabRoster": "👥 Roster ({{count}})",
+    "tabGenerate": "🔥 Generate",
+    "tabAssess": "📊 Assess",
+    "studentNamePlaceholder": "Student name...",
+    "interestsPlaceholder": "Interests (comma separated)...",
+    "addStudent": "Add Student",
+    "addStudentBtn": "+ Add Student",
+    "cancel": "Cancel",
+    "topicPlaceholder": "Today's topic...",
+    "addStudentsFirst": "Add students in Roster first",
+    "assessmentLens": "Assessment Lens",
+    "lensNote": "Same data, different view. Switch anytime.",
+    "narrativePlaceholder": "Narrative observation...",
+    "demo": "demo",
+    "generateFor_one": "🔥 Generate for {{count}} student",
+    "generateFor_other": "🔥 Generate for {{count}} students"
+  },
+  "lenses": {
+    "kindred": "Kindred",
+    "finnish": "Finnish",
+    "montessori": "Montessori",
+    "competency": "Competency",
+    "waldorf": "Waldorf",
+    "forest": "Forest School",
+    "fgos": "FGOS (РФ)"
+  },
+  "lensFields": {
+    "curiosity": "curiosity",
+    "connection": "connection",
+    "creativity": "creativity",
+    "engagement": "engagement",
+    "growth_narrative": "growth narrative",
+    "wellbeing": "wellbeing",
+    "transversal": "transversal",
+    "mastery_level": "mastery level",
+    "independence": "independence",
+    "concentration": "concentration",
+    "skill_proficiency": "skill proficiency",
+    "evidence": "evidence",
+    "pace": "pace",
+    "artistic_integration": "artistic integration",
+    "developmental_stage": "developmental stage",
+    "narrative": "narrative",
+    "resilience": "resilience",
+    "risk_taking": "risk taking",
+    "nature_connection": "nature connection",
+    "personal_results": "personal results",
+    "metasubject_results": "meta-subject results",
+    "subject_results": "subject results",
+    "uud_note": "learning actions (УУД) note"
+  },
+  "kindling": {
+    "title": "🔥 Kindling",
+    "tagline": "The limit of the curriculum is the frontier of knowledge itself.",
+    "stepStudent": "Student",
+    "stepInterests": "Interests",
+    "stepNeeds": "Needs",
+    "stepReady": "Ready",
+    "stepLesson": "Lesson",
+    "stepAssignment": "Assignment",
+    "stepAssessment": "Assessment",
+    "whoIsStudent": "Who is this student?",
+    "nameLabel": "Name or nickname",
+    "namePlaceholder": "What should Kindling call them?",
+    "levelLabel": "Learning level",
+    "languageLabel": "Primary language",
+    "philosophyLabel": "Teaching philosophy",
+    "standardsLabel": "Curriculum standards (optional)",
+    "standardsNone": "None — free exploration",
+    "gradeLabel": "Grade",
+    "interestsTitle": "What lights {{name}} up? (pick up to 5)",
+    "them": "them",
+    "interestsCount": "{{count}}/5 selected — lessons will weave these into every subject",
+    "needsTitle": "Any learning needs? (select all that apply)",
+    "customNoteLabel": "Anything else Kindling should know? (optional)",
+    "customNotePlaceholder": "IEP goals, favorite topics to avoid, sensory preferences...",
+    "readyTitle": "Ready to kindle 🔥",
+    "interests": "Interests",
+    "needs": "Needs",
+    "note": "Note",
+    "standards": "Standards",
+    "back": "← Back",
+    "continue": "Continue →",
+    "generateLesson": "🔥 Generate Lesson",
+    "previousSessions": "Previous Sessions ({{count}})",
+    "todaysLesson": "Today's Lesson",
+    "assignment": "Assignment",
+    "growthAssessment": "Growth Assessment",
+    "preparing": "Kindling is preparing something special...",
+    "toProfile": "← Profile",
+    "createAssignment": "Create Assignment →",
+    "toLesson": "← Lesson",
+    "createAssessment": "Create Assessment →",
+    "toAssignment": "← Assignment",
+    "newLessonSameStudent": "🔥 New Lesson (same student)",
+    "sendToPlanner": "📤 Send to Planner",
+    "saveAndNew": "Save & New Student →",
+    "draftRestored": "Draft restored from this device",
+    "footer1": "Kindling — Educational Equality for All",
+    "footer2": "Because every student deserves the frontier, not the floor.",
+    "piiBanner": "🔐 PII Stripping Active · Claude sees: level, language, interests, needs · Never: name, school, diagnosis",
+    "importedFromKindling": "📤 Imported from Kindling — {{name}}'s lesson loaded into blocks",
+    "sentToPlanner": "📤 Sent to Lesson Planner!",
+    "student": "Student"
+  },
+  "levels": {
+    "pre-k": {
+      "label": "Pre-K (Ages 3-5)",
+      "desc": "Exploration & play-based"
+    },
+    "early": {
+      "label": "Early Elementary (K-2)",
+      "desc": "Foundational skills"
+    },
+    "upper": {
+      "label": "Upper Elementary (3-5)",
+      "desc": "Building complexity"
+    },
+    "middle": {
+      "label": "Middle School (6-8)",
+      "desc": "Abstract thinking"
+    },
+    "high": {
+      "label": "High School (9-12)",
+      "desc": "Advanced & analytical"
+    },
+    "adult": {
+      "label": "Adult Learner",
+      "desc": "Self-directed depth"
+    }
+  },
+  "levelsShort": {
+    "pre-k": "Pre-K",
+    "early": "Early Elem",
+    "upper": "Upper Elem",
+    "middle": "Middle",
+    "high": "High School",
+    "adult": "Adult"
+  },
+  "subjects": {
+    "dinosaurs": "Dinosaurs",
+    "space": "Space & Stars",
+    "ocean": "Ocean Life",
+    "music": "Music & Composition",
+    "rhythm": "Rhythm & Percussion",
+    "robots": "Robots & AI",
+    "animals": "Animals",
+    "cooking": "Cooking",
+    "art": "Art & Drawing",
+    "bugs": "Insects & Bugs",
+    "weather": "Weather",
+    "volcano": "Volcanoes",
+    "plants": "Plants & Gardens",
+    "history": "History",
+    "math": "Math Puzzles",
+    "stories": "Storytelling",
+    "sports": "Sports Science",
+    "coding": "Coding & Logic",
+    "geology": "Rocks & Geology",
+    "theatre": "Theatre & Drama",
+    "language": "Languages & Linguistics",
+    "mythology": "Mythology & Folklore",
+    "ecology": "Ecology & Environment",
+    "photography": "Photography & Film"
+  },
+  "needs": {
+    "visual": "Visual learner",
+    "auditory": "Auditory learner",
+    "kinesthetic": "Hands-on learner",
+    "adhd": "ADHD — short segments",
+    "dyslexia": "Dyslexia support",
+    "esl": "ESL / Multilingual",
+    "gifted": "Gifted / accelerated",
+    "anxiety": "Test anxiety",
+    "autism": "Autism spectrum",
+    "trauma": "Trauma-informed care",
+    "bullied": "Bullying-informed support",
+    "none": "No specific needs"
+  },
+  "philosophies": {
+    "kindred": {
+      "label": "Kindred",
+      "desc": "Frontier-focused, interest-driven, no busywork"
+    },
+    "finnish": {
+      "label": "Finnish (OPH)",
+      "desc": "Transversal competence, wellbeing, equity"
+    },
+    "montessori": {
+      "label": "Montessori",
+      "desc": "Self-directed, sensorial, mastery-based"
+    },
+    "reggio": {
+      "label": "Reggio Emilia",
+      "desc": "Child-led projects, environment as teacher"
+    },
+    "waldorf": {
+      "label": "Waldorf / Steiner",
+      "desc": "Arts-integrated, developmental stages"
+    },
+    "forest": {
+      "label": "Forest School",
+      "desc": "Outdoor-based, nature connection, resilience"
+    },
+    "swedish": {
+      "label": "Swedish (Lgr22)",
+      "desc": "Democracy, creativity, student agency"
+    },
+    "norwegian": {
+      "label": "Norwegian (LK20)",
+      "desc": "Democracy, sustainability, deep learning"
+    },
+    "nz": {
+      "label": "Te Whāriki (NZ)",
+      "desc": "Empowerment, holistic, belonging, bicultural"
+    },
+    "ib": {
+      "label": "IB Framework",
+      "desc": "Inquiry-based, international mindedness"
+    },
+    "competency": {
+      "label": "Competency-Based",
+      "desc": "Skill mastery, flexible pacing, evidence"
+    },
+    "classical": {
+      "label": "Classical",
+      "desc": "Trivium: grammar, logic, rhetoric"
+    },
+    "fgos": {
+      "label": "Russian FSES (ФГОС)",
+      "desc": "System-activity approach, УУД, three result types"
+    }
+  },
+  "planner": {
+    "subtitle": "Modular Lesson Plan Studio",
+    "title": "🪨 Hearthstone",
+    "tagline": "Your structure. Your teaching. Your way.",
+    "newPlan": "+ New Plan",
+    "noPlans": "No plans yet.\nEvery lesson starts with intention. 🔥",
+    "untitled": "Untitled Plan",
+    "blocksMeta": "{{count}} blocks",
+    "dup": "Dup",
+    "del": "Del",
+    "titlePlaceholder": "Lesson plan title...",
+    "ageGroup": "Age group",
+    "backToPlans": "← Plans",
+    "save": "💾 Save",
+    "export": "Export",
+    "exportMd": "Markdown",
+    "print": "Print / PDF",
+    "copy": "Copy",
+    "collapseAll": "▴ All",
+    "expandAll": "▾ All",
+    "addBlock": "+ Add Block",
+    "addBlockTitle": "Add Block",
+    "saveLessonPlan": "💾 Save Lesson Plan",
+    "saved": "Saved ✓",
+    "deleted": "Deleted",
+    "duplicated": "Duplicated ✓",
+    "copySuffix": "(copy)",
+    "exported": "Exported ✓",
+    "copied": "Copied ✓",
+    "copyFailed": "Failed",
+    "restored": "Plans restored from this device",
+    "autosaved": "Autosaved",
+    "sectionHeading": "Section heading...",
+    "templates": "Templates",
+    "templateFgos": "📕 FGOS lesson (РФ)",
+    "footer": "Hearthstone v2 — Modular Lesson Plan Studio",
+    "fields": {
+      "objective": "Objective",
+      "objectivePh": "What will students learn?",
+      "procedure": "Procedure",
+      "procedurePh": "Step by step...",
+      "notes": "Notes",
+      "notesPh": "Modifications, tips...",
+      "prompts": "Prompts",
+      "promptsPh": "Ask students...",
+      "addPrompt": "Add prompt",
+      "facilitationPh": "Facilitation notes...",
+      "duration": "Duration",
+      "durationPh": "15 min",
+      "pacingNotes": "Pacing Notes",
+      "pacingPh": "Transitions, checkpoints...",
+      "label": "Label",
+      "url": "URL",
+      "addResource": "+ Add resource",
+      "contextPh": "Context...",
+      "observations": "Observations",
+      "observationsPh": "What to watch for...",
+      "criteria": "Criteria",
+      "criteriaPh": "e.g. Depth of understanding",
+      "addCriterion": "Add criterion",
+      "reflectionPrompt": "Reflection Prompt",
+      "reflectionPh": "Optional student prompt...",
+      "messageToParents": "Message to Parents",
+      "messagePh": "Today's lesson focused on...",
+      "takeHome": "Take-Home Activity",
+      "takeHomePh": "Optional family activity...",
+      "location": "Location",
+      "locationPh": "Garden, forest...",
+      "activity": "Activity",
+      "activityPh": "What will students do?",
+      "connection": "Connection to Lesson",
+      "connectionPh": "How does this connect?",
+      "setting": "Setting",
+      "settingPh": "e.g. Outdoors, private",
+      "minimalDocPh": "Minimal documentation...",
+      "item": "Item",
+      "addItem": "Add item",
+      "startWriting": "Start writing...",
+      "content": "Content..."
+    },
+    "planCount_one": "{{count}} plan",
+    "planCount_other": "{{count}} plans"
+  },
+  "blocks": {
+    "text": {
+      "label": "Text / Notes",
+      "desc": "Rich notes, descriptions"
+    },
+    "list": {
+      "label": "List",
+      "desc": "Objectives, materials, questions"
+    },
+    "activity": {
+      "label": "Activity",
+      "desc": "Structured activity block"
+    },
+    "reflection": {
+      "label": "Reflection",
+      "desc": "Student reflection prompts"
+    },
+    "timer": {
+      "label": "Timer / Pacing",
+      "desc": "Duration and pacing"
+    },
+    "resource": {
+      "label": "Resources",
+      "desc": "Links and references"
+    },
+    "assessment": {
+      "label": "Assessment",
+      "desc": "Observations and criteria"
+    },
+    "parent": {
+      "label": "Parent Comms",
+      "desc": "Message home"
+    },
+    "outdoor": {
+      "label": "Field / Outdoor",
+      "desc": "Outdoor component"
+    },
+    "compliance": {
+      "label": "Compliance",
+      "desc": "Archival documentation"
+    },
+    "custom": {
+      "label": "Custom",
+      "desc": "Your own section"
+    },
+    "divider": {
+      "label": "Divider",
+      "desc": "Section separator"
+    }
+  },
+  "blockDefaults": {
+    "notes": "Notes",
+    "list": "List",
+    "activity": "Activity",
+    "reflection": "Reflection",
+    "pacing": "Pacing",
+    "resources": "Resources",
+    "assessment": "Assessment",
+    "parentComm": "Parent Communication",
+    "outdoor": "Field / Outdoor",
+    "compliance": "Compliance",
+    "custom": "Custom Section",
+    "block": "Block",
+    "lessonOverview": "Lesson Overview",
+    "learningObjectives": "Learning Objectives",
+    "materialsNeeded": "Materials Needed",
+    "activitiesProcedures": "Activities & Procedures",
+    "openingDiscussion": "Opening Discussion",
+    "activity1": "Activity 1",
+    "wrapUp": "Wrap-Up Discussion",
+    "assessmentDoc": "Assessment & Documentation",
+    "documentation": "Documentation & Reflection",
+    "teacherNotes": "Teacher Notes",
+    "growthAssessment": "Growth Assessment"
+  },
+  "fgos": {
+    "presetName": "Russian FSES / ФГОС",
+    "bandPrimary": "Primary (1–4) · НОО",
+    "bandBasic": "Basic General (5–9) · ООО",
+    "bandUpper": "Upper Secondary (10–11) · СОО",
+    "hoursPerWeek": "h/week",
+    "competencyPersonal": "Personal",
+    "competencyMeta": "Meta-subject (УУД)",
+    "competencySubject": "Subject"
+  },
+  "common": {
+    "offline": "Offline — saved templates and drafts still work",
+    "installHint": "Add to Home Screen for offline classroom use"
+  }
+}
