@@ -1,0 +1,147 @@
+{
+  "id": "fgos",
+  "name": { "en": "Russian Federal State Educational Standards (FSES / ФГОС)", "ru": "Федеральные государственные образовательные стандарты (ФГОС)" },
+  "framework": "system-activity approach (системно-деятельностный подход)",
+  "source_note": "Structured from the FGOS NOO/OOO/SOO standards and the example federal curricula (ФООП, 5-day week, variant 1). Weekly hours are TYPICAL allocations — individual schools adjust within SanPiN ceilings. Verify against the current ФООП revision before formal compliance use.",
+  "weekly_hour_ceilings": { "1": 21, "2": 23, "3": 23, "4": 23, "5": 29, "6": 30, "7": 32, "8": 33, "9": 33, "10": 34, "11": 34 },
+
+  "competency_framework": {
+    "personal": {
+      "label": { "en": "Personal results (личностные)", "ru": "Личностные результаты" },
+      "domains": [
+        { "id": "civic", "ru": "Гражданско-патриотическое воспитание", "en": "Civic identity and belonging" },
+        { "id": "moral", "ru": "Духовно-нравственное воспитание", "en": "Moral and ethical orientation" },
+        { "id": "aesthetic", "ru": "Эстетическое воспитание", "en": "Aesthetic sensibility" },
+        { "id": "wellbeing", "ru": "Физическое воспитание и психологическое благополучие", "en": "Physical health and emotional wellbeing" },
+        { "id": "labor", "ru": "Трудовое воспитание", "en": "Respect for work and self-reliance" },
+        { "id": "ecological", "ru": "Экологическое воспитание", "en": "Ecological awareness" },
+        { "id": "science_value", "ru": "Ценности научного познания", "en": "Valuing scientific inquiry" }
+      ]
+    },
+    "metasubject": {
+      "label": { "en": "Meta-subject results — universal learning actions (метапредметные / УУД)", "ru": "Метапредметные результаты — универсальные учебные действия (УУД)" },
+      "domains": [
+        { "id": "cognitive_logic", "group": "cognitive", "ru": "Базовые логические действия", "en": "Core logical operations: compare, classify, generalize, infer" },
+        { "id": "cognitive_research", "group": "cognitive", "ru": "Базовые исследовательские действия", "en": "Inquiry: pose questions, hypothesize, test, conclude" },
+        { "id": "cognitive_info", "group": "cognitive", "ru": "Работа с информацией", "en": "Find, evaluate, and transform information across sources" },
+        { "id": "communicative_dialogue", "group": "communicative", "ru": "Общение", "en": "Express, listen, argue respectfully, present results" },
+        { "id": "communicative_collab", "group": "communicative", "ru": "Совместная деятельность", "en": "Plan and carry out joint work, distribute roles" },
+        { "id": "regulative_org", "group": "regulative", "ru": "Самоорганизация", "en": "Set goals, plan steps, manage time" },
+        { "id": "regulative_control", "group": "regulative", "ru": "Самоконтроль", "en": "Monitor, evaluate, and correct one's own work; emotional self-regulation" }
+      ]
+    },
+    "subject": {
+      "label": { "en": "Subject results (предметные)", "ru": "Предметные результаты" },
+      "note": "Defined per subject in the band tables below."
+    }
+  },
+
+  "bands": [
+    {
+      "id": "noo",
+      "label": { "en": "Primary General Education (grades 1–4, НОО)", "ru": "Начальное общее образование (1–4 классы, НОО)" },
+      "grades": [1, 2, 3, 4],
+      "subjects": [
+        { "id": "russian", "ru": "Русский язык", "en": "Russian language", "hours": { "1": 5, "2": 5, "3": 5, "4": 5 }, "core_results": ["functional literacy", "orthographic awareness", "text comprehension and creation"] },
+        { "id": "lit_reading", "ru": "Литературное чтение", "en": "Literary reading", "hours": { "1": 4, "2": 4, "3": 4, "4": 4 }, "core_results": ["reading fluency and comprehension", "interpretation of literary text", "reader identity"] },
+        { "id": "foreign", "ru": "Иностранный язык", "en": "Foreign language", "hours": { "2": 2, "3": 2, "4": 2 }, "core_results": ["elementary communicative competence in four skills"] },
+        { "id": "math", "ru": "Математика", "en": "Mathematics", "hours": { "1": 4, "2": 4, "3": 4, "4": 4 }, "core_results": ["number sense and operations", "word problems", "spatial reasoning", "data basics"] },
+        { "id": "world", "ru": "Окружающий мир", "en": "The world around us", "hours": { "1": 2, "2": 2, "3": 2, "4": 2 }, "core_results": ["nature and society basics", "observation and simple experiment", "safety and health"] },
+        { "id": "orkse", "ru": "Основы религиозных культур и светской этики (ОРКСЭ)", "en": "Foundations of religious cultures and secular ethics", "hours": { "4": 1 }, "core_results": ["ethical reasoning", "cultural literacy and respect"] },
+        { "id": "music", "ru": "Музыка", "en": "Music", "hours": { "1": 1, "2": 1, "3": 1, "4": 1 }, "core_results": ["musical perception and elementary performance"] },
+        { "id": "art", "ru": "Изобразительное искусство", "en": "Visual art", "hours": { "1": 1, "2": 1, "3": 1, "4": 1 }, "core_results": ["visual expression and art perception"] },
+        { "id": "tech", "ru": "Труд (технология)", "en": "Crafts / technology", "hours": { "1": 1, "2": 1, "3": 1, "4": 1 }, "core_results": ["practical making, tools, project basics"] },
+        { "id": "pe", "ru": "Физическая культура", "en": "Physical education", "hours": { "1": 3, "2": 3, "3": 3, "4": 2 }, "core_results": ["motor skills, health habits"] }
+      ]
+    },
+    {
+      "id": "ooo",
+      "label": { "en": "Basic General Education (grades 5–9, ООО)", "ru": "Основное общее образование (5–9 классы, ООО)" },
+      "grades": [5, 6, 7, 8, 9],
+      "subjects": [
+        { "id": "russian", "ru": "Русский язык", "en": "Russian language", "hours": { "5": 5, "6": 6, "7": 4, "8": 3, "9": 3 }, "core_results": ["linguistic competence", "text analysis and production", "speech culture"] },
+        { "id": "literature", "ru": "Литература", "en": "Literature", "hours": { "5": 3, "6": 3, "7": 2, "8": 2, "9": 3 }, "core_results": ["interpretation of canonical texts", "literary-historical context", "written argument about text"] },
+        { "id": "foreign", "ru": "Иностранный язык", "en": "Foreign language", "hours": { "5": 3, "6": 3, "7": 3, "8": 3, "9": 3 }, "core_results": ["A2–B1 communicative competence"] },
+        { "id": "math", "ru": "Математика (алгебра, геометрия, вероятность и статистика)", "en": "Mathematics (algebra, geometry, probability & statistics)", "hours": { "5": 5, "6": 5, "7": 6, "8": 6, "9": 6 }, "core_results": ["algebraic fluency", "geometric proof", "probabilistic and statistical literacy"] },
+        { "id": "informatics", "ru": "Информатика", "en": "Informatics", "hours": { "7": 1, "8": 1, "9": 1 }, "core_results": ["algorithmic thinking", "data representation", "digital safety"] },
+        { "id": "history", "ru": "История", "en": "History", "hours": { "5": 2, "6": 2, "7": 2, "8": 2, "9": 2 }, "core_results": ["chronological reasoning", "source analysis", "historical empathy"] },
+        { "id": "social", "ru": "Обществознание", "en": "Social studies", "hours": { "6": 1, "7": 1, "8": 1, "9": 1 }, "core_results": ["civic and legal literacy", "economic basics"] },
+        { "id": "geography", "ru": "География", "en": "Geography", "hours": { "5": 1, "6": 1, "7": 2, "8": 2, "9": 2 }, "core_results": ["spatial thinking", "map literacy", "human–environment systems"] },
+        { "id": "physics", "ru": "Физика", "en": "Physics", "hours": { "7": 2, "8": 2, "9": 3 }, "core_results": ["physical modeling", "measurement and experiment"] },
+        { "id": "chemistry", "ru": "Химия", "en": "Chemistry", "hours": { "8": 2, "9": 2 }, "core_results": ["substance and reaction reasoning", "safe lab practice"] },
+        { "id": "biology", "ru": "Биология", "en": "Biology", "hours": { "5": 1, "6": 1, "7": 1, "8": 2, "9": 2 }, "core_results": ["living systems reasoning", "observation and classification"] },
+        { "id": "odnknr", "ru": "ОДНКНР", "en": "Foundations of the spiritual and moral culture of the peoples of Russia", "hours": { "5": 1, "6": 1 }, "core_results": ["cultural and ethical literacy"] },
+        { "id": "music", "ru": "Музыка", "en": "Music", "hours": { "5": 1, "6": 1, "7": 1, "8": 1 }, "core_results": ["musical culture and perception"] },
+        { "id": "art", "ru": "Изобразительное искусство", "en": "Visual art", "hours": { "5": 1, "6": 1, "7": 1 }, "core_results": ["visual literacy and expression"] },
+        { "id": "tech", "ru": "Труд (технология)", "en": "Technology", "hours": { "5": 2, "6": 2, "7": 2, "8": 1, "9": 1 }, "core_results": ["design-and-make projects", "technological literacy"] },
+        { "id": "obzr", "ru": "Основы безопасности и защиты Родины (ОБЗР)", "en": "Fundamentals of safety", "hours": { "8": 1, "9": 1 }, "core_results": ["personal and public safety competence"] },
+        { "id": "pe", "ru": "Физическая культура", "en": "Physical education", "hours": { "5": 2, "6": 2, "7": 2, "8": 2, "9": 2 }, "core_results": ["motor competence, health culture"] }
+      ]
+    },
+    {
+      "id": "soo",
+      "label": { "en": "Secondary General Education (grades 10–11, СОО)", "ru": "Среднее общее образование (10–11 классы, СОО)" },
+      "grades": [10, 11],
+      "profile_note": "СОО is profile-based (универсальный, гуманитарный, естественно-научный, технологический, социально-экономический). Hours below are base-level typical; profile subjects run at углублённый уровень with more hours.",
+      "subjects": [
+        { "id": "russian", "ru": "Русский язык", "en": "Russian language", "hours": { "10": 2, "11": 2 }, "core_results": ["mature written and oral communication"] },
+        { "id": "literature", "ru": "Литература", "en": "Literature", "hours": { "10": 3, "11": 3 }, "core_results": ["independent interpretation, essayistic argument"] },
+        { "id": "foreign", "ru": "Иностранный язык", "en": "Foreign language", "hours": { "10": 3, "11": 3 }, "core_results": ["B1+ communicative competence"] },
+        { "id": "math", "ru": "Математика", "en": "Mathematics", "hours": { "10": 5, "11": 5 }, "core_results": ["analysis, geometry, probability at base/profile level"] },
+        { "id": "informatics", "ru": "Информатика", "en": "Informatics", "hours": { "10": 1, "11": 1 }, "core_results": ["computational modeling, information systems"] },
+        { "id": "history", "ru": "История", "en": "History", "hours": { "10": 2, "11": 2 }, "core_results": ["historical analysis of the 20th–21st centuries"] },
+        { "id": "social", "ru": "Обществознание", "en": "Social studies", "hours": { "10": 2, "11": 2 }, "core_results": ["social-scientific reasoning, law, economics"] },
+        { "id": "geography", "ru": "География", "en": "Geography", "hours": { "10": 1, "11": 1 }, "core_results": ["global and regional systems analysis"] },
+        { "id": "physics", "ru": "Физика", "en": "Physics", "hours": { "10": 2, "11": 2 }, "core_results": ["physical theory and experiment at base/profile level"] },
+        { "id": "chemistry", "ru": "Химия", "en": "Chemistry", "hours": { "10": 1, "11": 1 }, "core_results": ["chemical systems reasoning"] },
+        { "id": "biology", "ru": "Биология", "en": "Biology", "hours": { "10": 1, "11": 1 }, "core_results": ["biological systems and bioethics"] },
+        { "id": "obzr", "ru": "ОБЗР", "en": "Fundamentals of safety", "hours": { "10": 1, "11": 1 }, "core_results": ["safety and civil preparedness"] },
+        { "id": "pe", "ru": "Физическая культура", "en": "Physical education", "hours": { "10": 2, "11": 2 }, "core_results": ["lifelong health practice"] },
+        { "id": "project", "ru": "Индивидуальный проект", "en": "Individual project", "hours": { "10": 1, "11": 1 }, "core_results": ["self-directed research or applied project — the signature СОО meta-subject deliverable"] }
+      ]
+    }
+  ],
+
+  "philosophy_mappings": {
+    "fgos_to_existing": [
+      { "philosophy": "competency", "why": "FGOS's three result types are a competency framework; УУД map directly onto demonstrable skills with evidence." },
+      { "philosophy": "kindred", "why": "The system-activity approach (deyatel'nostny podkhod) shares Kindred's core claim: knowledge is built through the student's own activity, not transmission." },
+      { "philosophy": "finnish", "why": "Meta-subject УУД parallel Finnish transversal competences almost one-to-one (thinking, communication, information, self-regulation)." },
+      { "philosophy": "ib", "why": "The СОО individual project is structurally an IB extended-essay/personal-project analogue: inquiry, supervision, defense." },
+      { "philosophy": "classical", "why": "FGOS literature and history retain a canon-and-source tradition compatible with classical text-first teaching." }
+    ]
+  },
+
+  "kindling_seed": {
+    "prompt_preamble": "CURRICULUM STANDARDS: Russian FSES (ФГОС), system-activity approach.\n- Structure learning so the student DOES the discovering (системно-деятельностный подход): the teacher organizes activity, the student constructs knowledge.\n- Every lesson must advance all three result types:\n  1. PERSONAL (личностные): values, identity, wellbeing — name which domain this lesson touches.\n  2. META-SUBJECT (метапредметные / УУД): explicitly exercise at least one cognitive, one communicative, OR one regulative universal learning action, and say which.\n  3. SUBJECT (предметные): concrete subject results appropriate to the grade.\n- Use the lesson-stage arc familiar to Russian teachers: мотивация → актуализация знаний → целеполагание (the STUDENT formulates the goal) → открытие нового знания → первичное закрепление → самостоятельная работа с самопроверкой → рефлексия.\n- Reflection (рефлексия) is mandatory and student-voiced: what did I learn, how did I learn it, where will I use it.\n- Respect the grade's typical weekly-hour weight for the subject — depth over coverage within one урок (40–45 min).",
+    "band_guidance": {
+      "noo": "Grades 1–4: concrete-operational. Lead with imagery, play, and manipulation of objects. No marks in grade 1 (безотметочное обучение) — descriptive feedback only. УУД focus: самоорганизация and базовые логические действия in embryo.",
+      "ooo": "Grades 5–9: build toward abstraction. Inquiry tasks (базовые исследовательские действия), group work with role distribution (совместная деятельность), and information evaluation across sources. ОГЭ looms in grade 9 — connect mastery to exam formats without teaching to the test.",
+      "soo": "Grades 10–11: profile depth and the индивидуальный проект. Treat the student as a junior researcher: hypothesis, method, defense. ЕГЭ alignment where relevant, but the project is where FGOS meets Kindred's frontier."
+    }
+  },
+
+  "planner_template": {
+    "name": { "en": "FGOS lesson (system-activity arc)", "ru": "Урок по ФГОС (системно-деятельностный)" },
+    "blocks": [
+      { "type": "text", "title": { "en": "Lesson passport: topic, grade, subject, lesson type", "ru": "Паспорт урока: тема, класс, предмет, тип урока" } },
+      { "type": "list", "title": { "en": "Planned results: personal / meta-subject (УУД) / subject", "ru": "Планируемые результаты: личностные / метапредметные (УУД) / предметные" }, "items": 3 },
+      { "type": "timer", "title": { "en": "Motivation (1–2 min)", "ru": "Мотивация (1–2 мин)" } },
+      { "type": "activity", "title": { "en": "Knowledge activation (актуализация)", "ru": "Актуализация знаний" } },
+      { "type": "reflection", "title": { "en": "Goal-setting — students formulate the goal", "ru": "Целеполагание — цель формулируют ученики" } },
+      { "type": "activity", "title": { "en": "Discovery of new knowledge", "ru": "Открытие нового знания" } },
+      { "type": "activity", "title": { "en": "First consolidation (первичное закрепление)", "ru": "Первичное закрепление" } },
+      { "type": "activity", "title": { "en": "Independent work with self-check", "ru": "Самостоятельная работа с самопроверкой" } },
+      { "type": "reflection", "title": { "en": "Reflection (рефлексия): learned / how / where I'll use it", "ru": "Рефлексия: что узнал / как / где пригодится" } },
+      { "type": "assessment", "title": { "en": "Assessment against three result types", "ru": "Оценивание по трём видам результатов" } },
+      { "type": "parent", "title": { "en": "Home connection (not busywork)", "ru": "Связь с домом (не рутина)" } }
+    ]
+  },
+
+  "assessment_lens": {
+    "id": "fgos",
+    "fields": ["personal_results", "metasubject_results", "subject_results", "uud_note"],
+    "narrative_fields": ["uud_note"],
+    "note": "Mirrors the three FGOS result types plus a free-text УУД observation. Grade-1 contexts: descriptive only."
+  }
+}
