@@ -1,0 +1,70 @@
+{
+  "id": "lgr22",
+  "name": "Läroplan för grundskolan (Lgr22)",
+  "framework": "Swedish compulsory-school curriculum (Skolverket), in force from autumn 2022. Three-part structure: fundamental values and tasks (skolans värdegrund och uppdrag), overall goals and guidelines (övergripande mål och riktlinjer), and per-subject syllabi (kursplaner) with purpose (syfte), core content (centralt innehåll) and grading criteria (betygskriterier).",
+  "source_note": "Reflects Lgr22 structure. Core content and grading criteria are subject- and stage-specific; verify the exact kursplan for the subject and årskurs against Skolverket.",
+  "required_stages": ["introduction", "core_content", "guided_practice", "independent_work", "reflection"],
+  "result_types": ["values", "subject_purpose", "core_content", "criteria"],
+  "competency_framework": {
+    "values": {
+      "label": { "en": "Fundamental values & mission (värdegrund)", "sv": "Skolans värdegrund och uppdrag", "ru": "Базовые ценности и миссия школы" },
+      "domains": [
+        { "id": "democracy", "group": "values", "en": "Democratic values and human rights", "sv": "Demokratiska värderingar och mänskliga rättigheter", "ru": "Демократические ценности и права человека" },
+        { "id": "equality", "group": "values", "en": "Equality and equal treatment", "sv": "Jämställdhet och likabehandling", "ru": "Равенство и равное обращение" },
+        { "id": "sustainability", "group": "values", "en": "Sustainable development", "sv": "Hållbar utveckling", "ru": "Устойчивое развитие" }
+      ]
+    },
+    "subject_purpose": {
+      "label": { "en": "Subject purpose (syfte)", "sv": "Syfte", "ru": "Цель предмета" },
+      "note": { "en": "The long-term abilities (förmågor) the subject develops.", "sv": "De förmågor ämnet utvecklar.", "ru": "Долгосрочные способности." }
+    },
+    "core_content": {
+      "label": { "en": "Core content (centralt innehåll)", "sv": "Centralt innehåll", "ru": "Центральное содержание" },
+      "note": { "en": "The mandated content for this subject and stage that the lesson must touch.", "sv": "Obligatoriskt innehåll.", "ru": "Обязательное содержание." }
+    },
+    "criteria": {
+      "label": { "en": "Grading criteria (betygskriterier)", "sv": "Betygskriterier", "ru": "Критерии оценивания" },
+      "note": { "en": "Criteria describing quality of knowledge for grades E–A.", "sv": "Kriterier för betygen E–A.", "ru": "Критерии для оценок E–A." }
+    }
+  },
+  "bands": [
+    { "id": "ak_1_3", "label": { "en": "Years 1–3 (lågstadiet)", "sv": "Årskurs 1–3", "ru": "Классы 1–3" }, "grades": [1, 2, 3],
+      "guidance": { "en": "Foundational literacy and numeracy; assessment is formative; first grades not yet awarded.", "sv": "Grundläggande färdigheter.", "ru": "Базовые навыки." } },
+    { "id": "ak_4_6", "label": { "en": "Years 4–6 (mellanstadiet)", "sv": "Årskurs 4–6", "ru": "Классы 4–6" }, "grades": [4, 5, 6],
+      "guidance": { "en": "Core content broadens; grades from year 6; criteria-referenced feedback.", "sv": "Betyg från årskurs 6.", "ru": "Оценки с 6 класса." } },
+    { "id": "ak_7_9", "label": { "en": "Years 7–9 (högstadiet)", "sv": "Årskurs 7–9", "ru": "Классы 7–9" }, "grades": [7, 8, 9],
+      "guidance": { "en": "Subject depth; betygskriterier E–A applied; preparation for upper secondary (gymnasiet).", "sv": "Ämnesfördjupning.", "ru": "Углубление по предметам." } }
+  ],
+  "philosophy_mappings": [
+    { "from": "lgr22", "to": "competency", "rationale": "Syfte expresses subject abilities as competences." },
+    { "from": "lgr22", "to": "democratic", "rationale": "Värdegrund places democratic participation at the centre of schooling." }
+  ],
+  "kindling_seed": {
+    "prompt_preamble": "Design the lesson according to Sweden's Lgr22. Ground it in the school's fundamental values (värdegrund): democracy, equality, human rights, sustainable development. State the subject purpose (syfte) as the long-term ability being developed, name the specific core content (centralt innehåll) the lesson covers, and express assessment as criteria-referenced quality of knowledge (betygskriterier E–A) — not points. Use Swedish pedagogical register; assessment is formative and supportive. Follow the arc: introduction → core content → guided practice → independent work → reflection.",
+    "band_guidance": {
+      "ak_1_3": "Foundational, formative, no formal grades; build security and curiosity.",
+      "ak_4_6": "Broaden core content; introduce criteria-referenced feedback; grades from year 6.",
+      "ak_7_9": "Subject depth; apply betygskriterier E–A; develop independent, critical work."
+    }
+  },
+  "planner_template": {
+    "name": { "en": "Lgr22 lesson", "sv": "Lgr22-lektion", "ru": "Урок Lgr22" },
+    "blocks": [
+      { "type": "text", "title": { "en": "Subject purpose (syfte) & ability in focus", "sv": "Syfte och förmåga", "ru": "Цель и способность" } },
+      { "type": "list", "title": { "en": "Core content (centralt innehåll)", "sv": "Centralt innehåll", "ru": "Центральное содержание" } },
+      { "type": "activity", "title": { "en": "Introduction — connect to values & prior knowledge", "sv": "Introduktion", "ru": "Введение" }, "stage": "introduction" },
+      { "type": "activity", "title": { "en": "Core content teaching", "sv": "Genomgång av innehåll", "ru": "Изучение содержания" }, "stage": "core_content" },
+      { "type": "activity", "title": { "en": "Guided practice", "sv": "Handledd övning", "ru": "Направляемая практика" }, "stage": "guided_practice" },
+      { "type": "activity", "title": { "en": "Independent work", "sv": "Eget arbete", "ru": "Самостоятельная работа" }, "stage": "independent_work" },
+      { "type": "reflection", "title": { "en": "Reflection", "sv": "Reflektion", "ru": "Рефлексия" }, "stage": "reflection" },
+      { "type": "assessment", "title": { "en": "Criteria-referenced assessment (E–A)", "sv": "Bedömning mot kriterier", "ru": "Оценивание по критериям" } },
+      { "type": "parent", "title": { "en": "Home contact", "sv": "Kontakt med hemmet", "ru": "Связь с домом" } }
+    ]
+  },
+  "assessment_lens": {
+    "id": "lgr22",
+    "fields": ["syfte_ability", "core_content_covered", "betyg_criteria", "values_note"],
+    "narrative_fields": ["values_note"],
+    "note": "Criteria-referenced against betygskriterier (E–A). Formative and supportive; ties evidence to syfte and centralt innehåll."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "header": {
+    "roleTeacher": "Lärare",
+    "roleStudent": "Elev",
+    "roleParent": "Vårdnadshavare · skrivskyddad",
+    "backToDashboard": "← Översikt",
+    "sessionActive": "Session aktiv"
+  },
+  "login": {
+    "teacher": "Lärare",
+    "student": "Elev",
+    "parent": "Vårdnadshavare",
+    "noPasswords": "Inga lösenord lagras. Ingen spårning. Bara din nyckel."
+  },
+  "common": {
+    "offline": "Offline — sparade mallar och utkast fungerar fortfarande",
+    "installHint": "Lägg till på hemskärmen för offline-bruk"
+  },
+  "validator": {
+    "title": "Pedagogisk kontroll",
+    "pass": "kraven uppfyllda",
+    "fail": "kraven ej uppfyllda",
+    "advisory": "rekommendation"
+  },
+  "kindling": {
+    "standardsNone": "Ingen läroplan",
+    "gradeLabel": "Årskurs",
+    "ageLabel": "Ålder"
+  }
+}

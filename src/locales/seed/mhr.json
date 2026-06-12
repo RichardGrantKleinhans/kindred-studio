@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "community_review_needed": true,
+    "base": "en",
+    "note": "High-frequency UI seed by knowledgeable non-native; verify with a native speaker before production."
+  },
+  "header": {
+    "roleTeacher": "Туныктышо",
+    "roleStudent": "Тунемше",
+    "roleParent": "Ача-ава · лудаш гына",
+    "backToDashboard": "← Пашаверыш",
+    "sessionActive": "Сессий шуйна"
+  },
+  "login": {
+    "noPasswords": "Пароль ок аралалт. Эскерымаш уке. Тендан сравочда гына.",
+    "teacher": "Туныктышо",
+    "student": "Тунемше",
+    "parent": "Ача-ава",
+    "enterStudio": "Студийыш пураш",
+    "startLearning": "Тунемаш тӱҥалаш",
+    "viewProgress": "Вияҥмашым ончаш",
+    "passphraseTooShort": "Пароль кӱчык — кугурак ыште"
+  },
+  "common": {
+    "offline": "Интернет деч посна — аралыме шаблон ден черновик ыштат",
+    "installHint": "Интернет деч посна пашалан Тӱҥалтыш экраныш ешаре"
+  },
+  "validator": {
+    "title": "Педагогический тергымаш",
+    "pass": "кӱсотымаш шуктымо",
+    "fail": "кӱсотымаш ок шукталт",
+    "advisory": "темлымаш"
+  },
+  "a11y": {
+    "dyslexic": "Дислексий",
+    "contrast": "Контраст"
+  },
+  "kindling": {
+    "standardsNone": "Стандарт деч посна",
+    "gradeLabel": "Класс",
+    "ageLabel": "Ийгот",
+    "nameLabel": "Лӱм",
+    "languageLabel": "Йылме"
+  },
+  "planner": {
+    "newPlan": "У план",
+    "save": "Аралаш",
+    "export": "Лукташ",
+    "templatePick": "📚 Шаблон"
+  },
+  "classroom": {
+    "addStudent": "Тунемшым ешараш",
+    "cancel": "Чараш"
+  },
+  "standards": {
+    "none": "Стандарт деч посна",
+    "mode": "Стандарт"
+  }
+}

@@ -89,7 +89,12 @@
     "competency": "Компетенции",
     "waldorf": "Вальдорф",
     "forest": "Лесная школа",
-    "fgos": "ФГОС"
+    "fgos": "ФГОС",
+    "oph": "OPH (Финляндия)",
+    "lgr22": "Lgr22 (Швеция)",
+    "lk20": "LK20 (Норвегия)",
+    "tewhariki": "Te Whāriki (НЗ)",
+    "music": "Музыка"
   },
   "lensFields": {
     "curiosity": "любознательность",
@@ -114,7 +119,27 @@
     "personal_results": "личностные результаты",
     "metasubject_results": "метапредметные результаты",
     "subject_results": "предметные результаты",
-    "uud_note": "заметка об УУД"
+    "uud_note": "заметка об УУД",
+    "transversal_competences": "Универсальные компетенции",
+    "subject_objectives": "Предметные цели",
+    "wellbeing_participation": "Благополучие и участие",
+    "self_assessment_note": "Самооценка",
+    "syfte_ability": "Цель / способность",
+    "core_content_covered": "Пройденное содержание",
+    "betyg_criteria": "Критерии (E–A)",
+    "values_note": "Ценности",
+    "competence_aims_progress": "Компетентностные цели",
+    "deep_learning_evidence": "Глубокое обучение",
+    "basic_skills_used": "Базовые умения",
+    "selfassessment_note": "Самооценка",
+    "strands_woven": "Сплетённые нити",
+    "learning_dispositions": "Установки к обучению",
+    "mana_wellbeing": "Мана и благополучие",
+    "whanau_voice": "Голос whānau",
+    "technique_progress": "Техника",
+    "musicianship_aural": "Музыкальность и слух",
+    "creativity_expression": "Творчество и выразительность",
+    "practice_note": "Заметка о практике"
   },
   "kindling": {
     "title": "🔥 Kindling",
@@ -168,7 +193,8 @@
     "piiBanner": "🔐 Фильтр персональных данных активен · Claude видит: уровень, язык, интересы, потребности · Никогда: имя, школу, диагнозы",
     "importedFromKindling": "📤 Из Kindling — урок для {{name}} загружен в блоки",
     "sentToPlanner": "📤 Отправлено в планировщик!",
-    "student": "Ученик"
+    "student": "Ученик",
+    "ageLabel": "Возраст"
   },
   "levels": {
     "pre-k": {
@@ -381,7 +407,8 @@
       "startWriting": "Начните писать...",
       "content": "Содержание..."
     },
-    "planCount_other": "{{count}} планов"
+    "planCount_other": "{{count}} планов",
+    "templatePick": "📚 Шаблон"
   },
   "blocks": {
     "text": {
@@ -485,14 +512,51 @@
       "assessment_defined": "Критерии оценивания определены (≥2)",
       "differentiation_present": "Дифференциация предусмотрена",
       "reflection_built_in": "Рефлексия встроена в урок",
-      "fgos_three_result_types": "ФГОС: все три типа результатов",
       "fgos_uud_coverage": "ФГОС: УУД охватывают ≥2 группы",
-      "fgos_system_activity_arc": "ФГОС: полная системно-деятельностная структура",
       "fgos_band_known": "ФГОС: ступень образования определена",
       "competency_measurable_criteria": "Критерии проверяемы, не расплывчаты",
       "inquiry_driving_question": "Проблемный вопрос — настоящий вопрос",
       "student_choice_present": "Предусмотрен выбор ученика",
-      "assignment_connects_to_lesson": "Задание связано с понятиями урока"
+      "assignment_connects_to_lesson": "Задание связано с понятиями урока",
+      "fgos_result_types": "Требуемые типы результатов присутствуют",
+      "fgos_stage_arc": "Структура урока полная",
+      "fgos_strands_woven": "Нити учебной программы вплетены",
+      "oph_result_types": "Требуемые типы результатов присутствуют",
+      "oph_uud_coverage": "УУД охватывают ≥2 группы",
+      "oph_stage_arc": "Структура урока полная",
+      "oph_strands_woven": "Нити учебной программы вплетены",
+      "oph_band_known": "Ступень/возраст определены",
+      "lgr22_result_types": "Требуемые типы результатов присутствуют",
+      "lgr22_uud_coverage": "УУД охватывают ≥2 группы",
+      "lgr22_stage_arc": "Структура урока полная",
+      "lgr22_strands_woven": "Нити учебной программы вплетены",
+      "lgr22_band_known": "Ступень/возраст определены",
+      "lk20_result_types": "Требуемые типы результатов присутствуют",
+      "lk20_uud_coverage": "УУД охватывают ≥2 группы",
+      "lk20_stage_arc": "Структура урока полная",
+      "lk20_strands_woven": "Нити учебной программы вплетены",
+      "lk20_band_known": "Ступень/возраст определены",
+      "tewhariki_result_types": "Требуемые типы результатов присутствуют",
+      "tewhariki_uud_coverage": "УУД охватывают ≥2 группы",
+      "tewhariki_stage_arc": "Структура урока полная",
+      "tewhariki_strands_woven": "Нити учебной программы вплетены",
+      "tewhariki_band_known": "Ступень/возраст определены"
     }
+  },
+  "standards": {
+    "mode": "Стандарт",
+    "none": "Без стандарта",
+    "fgos": "ФГОС (Россия)",
+    "oph": "OPH (Финляндия)",
+    "lgr22": "Lgr22 (Швеция)",
+    "lk20": "LK20 (Норвегия)",
+    "tewhariki": "Te Whāriki (НЗ)",
+    "music": "Музыка"
+  },
+  "a11y": {
+    "dyslexic": "Дислексия",
+    "contrast": "Контраст",
+    "dyslexicHint": "Шрифт OpenDyslexic",
+    "contrastHint": "Высокий контраст"
   }
 }

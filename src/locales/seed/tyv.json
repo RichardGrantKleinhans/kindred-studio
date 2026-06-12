@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "community_review_needed": true,
+    "base": "en",
+    "note": "High-frequency UI seed by knowledgeable non-native; verify with a native speaker before production."
+  },
+  "header": {
+    "roleTeacher": "Башкы",
+    "roleStudent": "Өөреникчи",
+    "roleParent": "Ада-ие · номчуур чү ле",
+    "backToDashboard": "← Ажылдаар чер",
+    "sessionActive": "Сессия чоруп турар"
+  },
+  "login": {
+    "noPasswords": "Парольдар шыгжаттынмас. Хайгаарал чок. Чүгле силерниң дүлгүүрүңер.",
+    "teacher": "Башкы",
+    "student": "Өөреникчи",
+    "parent": "Ада-ие",
+    "enterStudio": "Студияже кирер",
+    "startLearning": "Өөренип эгелээр",
+    "viewProgress": "Сайзыралды көөр",
+    "passphraseTooShort": "Парольуң кыска — улуг быжыг кылыр"
+  },
+  "common": {
+    "offline": "Интернет чок — шыгжаан шаблоннар болгаш черновиктер ажылдап турар",
+    "installHint": "Интернет чок ажыл дээш Эгелээр экранче немээр"
+  },
+  "validator": {
+    "title": "Педагогтуг хынал",
+    "pass": "негелделер күүсеттинген",
+    "fail": "негелделер күүсеттинмээн",
+    "advisory": "сүме"
+  },
+  "a11y": {
+    "dyslexic": "Дислексия",
+    "contrast": "Контраст"
+  },
+  "kindling": {
+    "standardsNone": "Стандарт чок",
+    "gradeLabel": "Класс",
+    "ageLabel": "Назы",
+    "nameLabel": "Ат",
+    "languageLabel": "Дыл"
+  },
+  "planner": {
+    "newPlan": "Чаа план",
+    "save": "Шыгжаар",
+    "export": "Үндүрер",
+    "templatePick": "📚 Шаблон"
+  },
+  "classroom": {
+    "addStudent": "Өөреникчи немээр",
+    "cancel": "Соксаар"
+  },
+  "standards": {
+    "none": "Стандарт чок",
+    "mode": "Стандарт"
+  }
+}

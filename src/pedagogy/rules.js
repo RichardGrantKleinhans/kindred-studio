@@ -1,5 +1,6 @@
 import fgos from "../curriculum/fgos.json";
-import { FGOS_REQUIRED_STAGES } from "../schema/lesson";
+import { FGOS_REQUIRED_STAGES, STAGE_ALIASES } from "../schema/lesson";
+import { getCurriculum, bandForGrade, getStandardMeta } from "../curriculum/registry";
 
 // ============================================================
 // KINDRED STUDIO — Observable Pedagogy Engine
@@ -54,45 +55,6 @@ const RULES = [
   },
 
   // ── FGOS / ФГОС ──
-  {
-    id: "fgos_three_result_types", severity: "required",
-    appliesWhen: (ctx) => ctx.standards === "fgos",
-    check: ({ structured }) => {
-      const r = structured?.results || {};
-      const p = count(r.personal), m = count(r.metasubject), s = count(r.subject);
-      return {
-        pass: p > 0 && m > 0 && s > 0,
-        evidence: `личностные: ${p} · метапредметные: ${m} · предметные: ${s}`,
-      };
-    },
-  },
-  {
-    id: "fgos_uud_coverage", severity: "required",
-    appliesWhen: (ctx) => ctx.standards === "fgos",
-    check: ({ structured }) => {
-      const groups = [...new Set((structured?.results?.metasubject || []).map((x) => x.group))];
-      return { pass: groups.length >= 2, evidence: groups.length ? `УУД groups: ${groups.join(", ")}` : "no УУД domains tagged" };
-    },
-  },
-  {
-    id: "fgos_system_activity_arc", severity: "required",
-    appliesWhen: (ctx) => ctx.standards === "fgos",
-    check: ({ structured }) => {
-      const kinds = new Set((structured?.stages || []).map((s) => s.kind));
-      const missing = FGOS_REQUIRED_STAGES.filter((k) =>
-        k === "practice" ? !(kinds.has("practice") || kinds.has("independent_work")) : !kinds.has(k));
-      return { pass: missing.length === 0, evidence: missing.length ? `missing stages: ${missing.join(", ")}` : `full arc: ${[...kinds].join(" → ")}` };
-    },
-  },
-  {
-    id: "fgos_band_known", severity: "recommended",
-    appliesWhen: (ctx) => ctx.standards === "fgos",
-    check: (_b, ctx) => {
-      const band = fgos.bands.find((b) => b.grades.includes(Number(ctx.grade)));
-      return { pass: !!band, evidence: band ? `${band.label.ru} (grades ${band.grades[0]}–${band.grades.at(-1)})` : "grade not set — hours/results context not applied" };
-    },
-  },
-
   // ── Philosophy alignment (deterministic on structured fields; prose checks are heuristic+advisory) ──
   {
     id: "competency_measurable_criteria", severity: "recommended",
@@ -133,8 +95,97 @@ const RULES = [
   },
 ];
 
+// ── Dynamic, registry-driven standard rules ──
+// For the selected standard we synthesize checks from its
+// curriculum JSON: one "result types present" check, an optional
+// УУД-spread check (FGOS only), a "required stage arc" check, and
+// a "band known" advisory. Rule ids are namespaced by standard so
+// locale keys can be specific where useful and generic otherwise.
+const RESULT_LABELS = {
+  personal: { en: "personal", ru: "личностные" },
+  metasubject: { en: "meta-subject", ru: "метапредметные" },
+  subject: { en: "subject", ru: "предметные" },
+  transversal: { en: "transversal", ru: "универсальные" },
+  wellbeing: { en: "wellbeing", ru: "благополучие" },
+  values: { en: "values", ru: "ценности" },
+  subject_purpose: { en: "purpose", ru: "цель" },
+  core_content: { en: "core content", ru: "содержание" },
+  criteria: { en: "criteria", ru: "критерии" },
+  competence_aims: { en: "competence aims", ru: "цели" },
+  interdisciplinary: { en: "interdisciplinary", ru: "междисц." },
+  basic_skills: { en: "basic skills", ru: "базовые умения" },
+  strands: { en: "strands", ru: "нити" },
+  dispositions: { en: "dispositions", ru: "установки" },
+};
+
+function standardRules(ctx) {
+  const std = ctx.standards;
+  if (!std || std === "none") return [];
+  const curr = getCurriculum(std);
+  if (!curr) return [];
+  const out = [];
+
+  const resultTypes = curr.result_types || [];
+  if (resultTypes.length) {
+    out.push({
+      id: `${std}_result_types`, severity: "required", appliesWhen: () => true,
+      check: ({ structured }) => {
+        const r = structured?.results || {};
+        const summary = resultTypes.map((rt) => `${(RESULT_LABELS[rt]?.ru) || rt}: ${count(r[rt])}`).join(" · ");
+        const missing = resultTypes.filter((rt) => count(r[rt]) === 0);
+        return { pass: missing.length === 0, evidence: summary };
+      },
+    });
+  }
+
+  if (resultTypes.includes("metasubject")) {
+    out.push({
+      id: `${std}_uud_coverage`, severity: "required", appliesWhen: () => true,
+      check: ({ structured }) => {
+        const groups = [...new Set((structured?.results?.metasubject || []).map((x) => x.group).filter(Boolean))];
+        return { pass: groups.length >= 2, evidence: groups.length ? `УУД groups: ${groups.join(", ")}` : "no УУД domains tagged" };
+      },
+    });
+  }
+
+  const stages = curr.required_stages || [];
+  if (stages.length) {
+    out.push({
+      id: `${std}_stage_arc`, severity: "required", appliesWhen: () => true,
+      check: ({ structured }) => {
+        const kinds = new Set((structured?.stages || []).map((s) => s.kind));
+        const missing = stages.filter((slot) => {
+          const accept = STAGE_ALIASES[slot] || [slot];
+          return !accept.some((k) => kinds.has(k));
+        });
+        return { pass: missing.length === 0, evidence: missing.length ? `missing stages: ${missing.join(", ")}` : `arc: ${[...kinds].join(" → ")}` };
+      },
+    });
+  } else {
+    // Strand-based standards (Te Whāriki): require strands woven, not stages.
+    out.push({
+      id: `${std}_strands_woven`, severity: "required", appliesWhen: () => true,
+      check: ({ structured }) => {
+        const n = count(structured?.results?.strands);
+        return { pass: n >= 2, evidence: n ? `${n} strand(s) woven` : "no strands identified" };
+      },
+    });
+  }
+
+  out.push({
+    id: `${std}_band_known`, severity: "recommended", appliesWhen: () => true,
+    check: (_b, c) => {
+      const band = bandForGrade(std, c.grade);
+      return { pass: !!band, evidence: band ? (band.label?.en || band.id) : "grade/age band not set — context not applied" };
+    },
+  });
+
+  return out;
+}
+
 export function evaluatePedagogy(bundle, ctx) {
-  const checks = RULES
+  const allRules = [...RULES, ...standardRules(ctx)];
+  const checks = allRules
     .filter((r) => r.appliesWhen(ctx, bundle))
     .map((r) => {
       let res;
@@ -148,9 +199,9 @@ export function evaluatePedagogy(bundle, ctx) {
     ? Math.round((checks.filter((c) => c.pass).length / checks.length) * 100)
     : 0;
   return {
-    engine: "kindred-pedagogy/1",
+    engine: "kindred-pedagogy/2",
     evaluatedAt: new Date().toISOString(),
-    standards: ctx.standards, philosophy: ctx.philosophy,
+    standards: ctx.standards, standardLabel: getStandardMeta(ctx.standards).short, philosophy: ctx.philosophy,
     passRequired, score, checks,
   };
 }

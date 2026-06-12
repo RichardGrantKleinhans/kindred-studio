@@ -31,15 +31,55 @@ export const FGOS_REQUIRED_STAGES = [
   "reflection",      // рефлексия
 ];
 
+// Union of stage kinds across every supported standard. The
+// per-standard required arc is enforced by the registry-driven
+// refinement, not by this enum (which only constrains vocabulary).
+export const STAGE_KINDS = [
+  // FGOS (system-activity)
+  "motivation", "actualization", "goal_setting", "discovery",
+  "practice", "independent_work", "reflection",
+  // OPH (phenomenon-based)
+  "engagement", "exploration", "co_construction", "application",
+  // Lgr22
+  "introduction", "core_content", "guided_practice",
+  // LK20 (deep learning)
+  "activation", "deep_dive", "consolidation",
+  // Music studio scaffold
+  "warm_up", "technique", "repertoire", "creative",
+  "other",
+];
+
 export const LessonStage = z.object({
-  kind: z.enum([
-    "motivation", "actualization", "goal_setting", "discovery",
-    "practice", "independent_work", "reflection", "other",
-  ]),
+  kind: z.enum(STAGE_KINDS),
   title: nonEmpty,
   description: nonEmpty,
   minutes: z.number().int().positive().max(120).optional(),
 });
+
+// Stage slots that satisfy each other (interchangeable for a
+// required-arc check). Practice ⇄ independent work, etc.
+export const STAGE_ALIASES = {
+  practice: ["practice", "independent_work", "guided_practice", "consolidation"],
+  reflection: ["reflection"],
+  discovery: ["discovery", "deep_dive", "core_content", "co_construction"],
+  motivation: ["motivation", "engagement", "introduction", "activation"],
+  goal_setting: ["goal_setting"],
+  engagement: ["engagement", "motivation", "introduction", "activation"],
+  exploration: ["exploration", "deep_dive", "discovery"],
+  co_construction: ["co_construction", "discovery"],
+  application: ["application", "consolidation", "practice"],
+  introduction: ["introduction", "motivation", "engagement", "activation"],
+  core_content: ["core_content", "discovery", "deep_dive"],
+  guided_practice: ["guided_practice", "practice"],
+  independent_work: ["independent_work", "practice"],
+  activation: ["activation", "motivation", "engagement", "introduction"],
+  deep_dive: ["deep_dive", "discovery", "core_content"],
+  consolidation: ["consolidation", "practice", "application"],
+  warm_up: ["warm_up", "motivation", "engagement", "activation", "introduction"],
+  technique: ["technique", "practice", "guided_practice"],
+  repertoire: ["repertoire", "discovery", "core_content", "deep_dive"],
+  creative: ["creative", "application", "discovery"],
+};
 
 // ── Structured generation output (what Kindling asks the model for) ──
 export const GenLesson = z.object({
@@ -51,36 +91,58 @@ export const GenLesson = z.object({
   stages: z.array(LessonStage).min(3),
   wonderMoment: nonEmpty,
   differentiation: z.array(nonEmpty).min(1, "differentiation_required"),
+  // Open result map: FGOS uses personal/metasubject/subject; other
+  // standards declare their own (transversal, strands, wellbeing, …).
+  // metasubject (when present) stays typed as {group, statement}.
   results: z.object({
-    personal: z.array(nonEmpty),
-    metasubject: z.array(MetaSubjectResult),
-    subject: z.array(nonEmpty),
-  }),
+    personal: z.array(nonEmpty).optional(),
+    metasubject: z.array(MetaSubjectResult).optional(),
+    subject: z.array(nonEmpty).optional(),
+  }).catchall(z.array(z.union([nonEmpty, MetaSubjectResult]))),
   assessment: z.object({
     criteria: z.array(nonEmpty).min(2),
     reflectionPrompts: z.array(nonEmpty).min(1),
   }),
 });
 
-// FGOS tightening: all three result types must be non-empty and
-// meta-subject results must span ≥2 of the three УУД groups.
-export const GenLessonFgos = GenLesson.superRefine((v, ctx) => {
-  if (!v.results.personal.length)
-    ctx.addIssue({ code: "custom", path: ["results", "personal"], message: "fgos_personal_required" });
-  if (!v.results.subject.length)
-    ctx.addIssue({ code: "custom", path: ["results", "subject"], message: "fgos_subject_required" });
-  if (!v.results.metasubject.length)
-    ctx.addIssue({ code: "custom", path: ["results", "metasubject"], message: "fgos_metasubject_required" });
-  const groups = new Set(v.results.metasubject.map((m) => m.group));
-  if (v.results.metasubject.length && groups.size < 2)
-    ctx.addIssue({ code: "custom", path: ["results", "metasubject"], message: "fgos_uud_spread" });
-  const kinds = new Set(v.stages.map((s) => s.kind));
-  for (const k of FGOS_REQUIRED_STAGES) {
-    // practice|independent_work are interchangeable for the practice slot
-    if (k === "practice" && (kinds.has("practice") || kinds.has("independent_work"))) continue;
-    if (!kinds.has(k))
-      ctx.addIssue({ code: "custom", path: ["stages"], message: `fgos_stage_missing:${k}` });
-  }
+// ── Registry-driven standard refinement ──
+// A standard declares (via its curriculum JSON) which result types
+// must be present and which stage arc is required. We build the
+// refinement from those declarations so a new standard needs NO
+// schema code — only its JSON. `spec` is { id, requiredResultTypes,
+// requiredStages, requiresUudSpread }.
+const cnt = (a) => (Array.isArray(a) ? a.filter((x) => x && (typeof x === "string" ? x.trim() : x.statement)).length : 0);
+
+export function makeStandardSchema(spec) {
+  if (!spec || !spec.id || spec.id === "none") return GenLesson;
+  return GenLesson.superRefine((v, ctx) => {
+    for (const rt of spec.requiredResultTypes || []) {
+      if (cnt(v.results?.[rt]) === 0)
+        ctx.addIssue({ code: "custom", path: ["results", rt], message: `${spec.id}_result_required:${rt}` });
+    }
+    // УУД spread only applies to standards that use a grouped
+    // metasubject result (FGOS). Detect by presence of typed entries.
+    if (spec.requiresUudSpread) {
+      const ms = v.results?.metasubject || [];
+      const groups = new Set(ms.map((m) => m.group).filter(Boolean));
+      if (ms.length && groups.size < 2)
+        ctx.addIssue({ code: "custom", path: ["results", "metasubject"], message: `${spec.id}_uud_spread` });
+    }
+    const kinds = new Set((v.stages || []).map((s) => s.kind));
+    for (const slot of spec.requiredStages || []) {
+      const accept = STAGE_ALIASES[slot] || [slot];
+      if (!accept.some((k) => kinds.has(k)))
+        ctx.addIssue({ code: "custom", path: ["stages"], message: `${spec.id}_stage_missing:${slot}` });
+    }
+  });
+}
+
+// Back-compat: the FGOS schema is just the registry refinement for fgos.
+export const GenLessonFgos = makeStandardSchema({
+  id: "fgos",
+  requiredResultTypes: ["personal", "metasubject", "subject"],
+  requiredStages: FGOS_REQUIRED_STAGES,
+  requiresUudSpread: true,
 });
 
 // ── Planner plan schema (what Hearthstone saves/exports) ──
@@ -121,8 +183,24 @@ export function zodIssues(error) {
   }));
 }
 
-export function validateGenLesson(obj, { fgos = false } = {}) {
-  const schema = fgos ? GenLessonFgos : GenLesson;
+// Build a refinement spec from a curriculum definition (registry).
+export function specFromCurriculum(curr) {
+  if (!curr || curr.id === "none") return null;
+  return {
+    id: curr.id,
+    requiredResultTypes: curr.result_types || [],
+    requiredStages: curr.required_stages || [],
+    requiresUudSpread: (curr.result_types || []).includes("metasubject"),
+  };
+}
+
+// `standard` may be an id-string spec resolved by the caller, or a
+// boolean (legacy `fgos:true`). Pass a curriculum-derived spec via
+// the `spec` option for non-FGOS standards.
+export function validateGenLesson(obj, opts = {}) {
+  let schema = GenLesson;
+  if (opts.spec) schema = makeStandardSchema(opts.spec);
+  else if (opts.fgos) schema = GenLessonFgos;
   const r = schema.safeParse(obj);
   return r.success
     ? { ok: true, value: r.data, issues: [] }

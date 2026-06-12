@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next";
 import Kindling from "./kindling";
 import Hearthstone from "./Hearthstone";
 import { UI_LANGUAGES, setUiLanguage } from "./i18n";
+import { A11yToggle } from "./a11y";
 import { kvGet, makeDebouncedSaver, eraseAll, STORAGE_KEYS } from "./lib/persist";
 import fgos from "./curriculum/fgos.json";
+import { CURRICULA, STANDARD_IDS, STANDARD_META } from "./curriculum/registry";
 
 // ============================================================
 // KINDRED STUDIO — Unified Educational Platform
@@ -310,19 +312,50 @@ function Btn({ children, onClick, primary, disabled, small, color, style }) {
 // ── Login Screen ──
 function LanguageSelector({ compact }) {
   const { i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const cur = UI_LANGUAGES.find((l) => l.code === i18n.language) || UI_LANGUAGES[0];
+  // Few languages → inline pills; many → a native-script dropdown.
+  // We have 20+ languages, so the dropdown is the real path; the
+  // trigger shows the active language in its own script.
   return (
-    <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>
-      {UI_LANGUAGES.map(l => (
-        <button key={l.code} onClick={() => setUiLanguage(l.code)} style={{
-          padding: compact ? "3px 8px" : "5px 12px", borderRadius: "12px",
-          border: `1px solid ${i18n.language === l.code ? K.ember : K.border}`,
-          background: i18n.language === l.code ? K.emberGlow : "transparent",
-          color: i18n.language === l.code ? K.ember : K.textDim,
-          fontSize: compact ? "10px" : "11px", cursor: "pointer",
-          fontFamily: "'DM Sans', sans-serif",
-          fontWeight: i18n.language === l.code ? 700 : 400,
-        }}>{l.flag} {l.label}</button>
-      ))}
+    <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
+      <button onClick={() => setOpen((o) => !o)} style={{
+        padding: compact ? "3px 10px" : "5px 14px", borderRadius: "12px",
+        border: `1px solid ${K.border}`, background: K.emberGlow, color: K.ember,
+        fontSize: compact ? "10px" : "11px", cursor: "pointer",
+        fontFamily: "'DM Sans', sans-serif", fontWeight: 700, whiteSpace: "nowrap",
+      }} aria-haspopup="listbox" aria-expanded={open}>
+        {cur.flag} {cur.native} ▾
+      </button>
+      {open && (
+        <>
+          <div onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 90 }} />
+          <div role="listbox" style={{
+            position: "absolute", top: "calc(100% + 6px)", zIndex: 100,
+            maxHeight: "320px", overflowY: "auto", minWidth: "220px",
+            background: K.surface, border: `1px solid ${K.border}`, borderRadius: "10px",
+            boxShadow: "0 8px 30px rgba(0,0,0,0.18)", padding: "6px",
+          }}>
+            {UI_LANGUAGES.map((l) => (
+              <button key={l.code} role="option" aria-selected={i18n.language === l.code}
+                onClick={() => { setUiLanguage(l.code); setOpen(false); }} style={{
+                  display: "flex", alignItems: "center", gap: "8px", width: "100%",
+                  padding: "7px 10px", borderRadius: "7px", border: "none", textAlign: "left",
+                  background: i18n.language === l.code ? K.emberGlow : "transparent",
+                  color: i18n.language === l.code ? K.ember : K.text, cursor: "pointer",
+                  fontFamily: "'DM Sans', sans-serif",
+                  fontWeight: i18n.language === l.code ? 700 : 400, fontSize: "12px",
+                }}>
+                <span style={{ fontSize: "15px", width: "20px" }}>{l.flag}</span>
+                <span style={{ flex: 1 }}>{l.native}</span>
+                <span style={{ fontSize: "10px", color: K.textFaint }}>
+                  {l.label}{l.tier === "planned" ? " ·en" : l.tier === "seed" ? " ·partial" : ""}
+                </span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -668,12 +701,23 @@ const ASSESSMENT_LENSES = [
   { id: "competency", icon: "📊", fields: ["skill_proficiency", "evidence", "pace"] },
   { id: "waldorf", icon: "🌈", fields: ["artistic_integration", "developmental_stage", "narrative"] },
   { id: "forest", icon: "🌲", fields: ["resilience", "risk_taking", "nature_connection"] },
-  // FGOS lens mirrors the three result types of the Russian standard
-  { id: "fgos", icon: "📕", fields: fgos.assessment_lens.fields },
+  // Every registered standard contributes its own assessment lens,
+  // mirroring that standard's result types (FGOS three results, OPH
+  // transversal/wellbeing, Lgr22 criteria, LK20 deep-learning, Te
+  // Whāriki strands). Fields and narrative-ness come from the JSON.
+  ...STANDARD_IDS.filter((id) => id !== "none").map((id) => ({
+    id, icon: STANDARD_META[id].emoji, fields: CURRICULA[id].assessment_lens.fields,
+  })),
 ];
-// Lenses where fields are narrative text, not 1–5 scales
+// Lenses where fields are narrative text, not 1–5 scales. Built from
+// each curriculum's declared narrative_fields plus the soft presets.
 const NARRATIVE_LENSES = { finnish: true, waldorf: true };
-const NARRATIVE_FIELDS = new Set(fgos.assessment_lens.narrative_fields);
+const NARRATIVE_FIELDS = new Set(
+  STANDARD_IDS.filter((id) => id !== "none")
+    .flatMap((id) => CURRICULA[id].assessment_lens.narrative_fields || [])
+);
+// Te Whāriki is entirely narrative — every field is a Learning Story.
+NARRATIVE_LENSES.tewhariki = true;
 
 const classroomSaver = makeDebouncedSaver(STORAGE_KEYS.classroom);
 
@@ -942,6 +986,7 @@ export default function KindredStudio() {
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <A11yToggle t={t} theme={K} />
           <LanguageSelector compact />
           {session.role === ROLES.TEACHER && view !== "dashboard" && (
             <Btn small onClick={() => setView("dashboard")}>{t("header.backToDashboard")}</Btn>

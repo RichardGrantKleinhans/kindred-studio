@@ -1,0 +1,30 @@
+{
+  "header": {
+    "roleTeacher": "Kaiako",
+    "roleStudent": "Ākonga",
+    "roleParent": "Mātua · pānui anake",
+    "backToDashboard": "← Papatohu",
+    "sessionActive": "Wātū e haere ana"
+  },
+  "login": {
+    "teacher": "Kaiako",
+    "student": "Ākonga",
+    "parent": "Mātua",
+    "noPasswords": "Kāore he kupuhipa e penapena ana. Kāore he aroturuki. Ko tō kī anake."
+  },
+  "common": {
+    "offline": "Tuihono kore — ka mahi tonu ngā tātauira me ngā tauira kua tiakina",
+    "installHint": "Tāpiritia ki te Mata Kāinga mō te whakamahi tuihono kore"
+  },
+  "validator": {
+    "title": "Arowhai mātauranga",
+    "pass": "kua tutuki ngā here",
+    "fail": "kāore i tutuki ngā here",
+    "advisory": "tūtohu"
+  },
+  "kindling": {
+    "standardsNone": "Kāore he aronga",
+    "gradeLabel": "Taumata",
+    "ageLabel": "Pakeke"
+  }
+}

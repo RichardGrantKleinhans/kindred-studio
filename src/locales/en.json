@@ -87,7 +87,12 @@
     "competency": "Competency",
     "waldorf": "Waldorf",
     "forest": "Forest School",
-    "fgos": "FGOS (РФ)"
+    "fgos": "FGOS (РФ)",
+    "oph": "OPH (Finland)",
+    "lgr22": "Lgr22 (Sweden)",
+    "lk20": "LK20 (Norway)",
+    "tewhariki": "Te Whāriki (NZ)",
+    "music": "Music"
   },
   "lensFields": {
     "curiosity": "curiosity",
@@ -112,7 +117,27 @@
     "personal_results": "personal results",
     "metasubject_results": "meta-subject results",
     "subject_results": "subject results",
-    "uud_note": "learning actions (УУД) note"
+    "uud_note": "learning actions (УУД) note",
+    "transversal_competences": "Transversal competences",
+    "subject_objectives": "Subject objectives",
+    "wellbeing_participation": "Wellbeing & participation",
+    "self_assessment_note": "Self-assessment",
+    "syfte_ability": "Purpose / ability",
+    "core_content_covered": "Core content covered",
+    "betyg_criteria": "Criteria (E–A)",
+    "values_note": "Values",
+    "competence_aims_progress": "Competence aims",
+    "deep_learning_evidence": "Deep-learning evidence",
+    "basic_skills_used": "Basic skills",
+    "selfassessment_note": "Self-assessment",
+    "strands_woven": "Strands woven",
+    "learning_dispositions": "Learning dispositions",
+    "mana_wellbeing": "Mana & wellbeing",
+    "whanau_voice": "Whānau voice",
+    "technique_progress": "Technique",
+    "musicianship_aural": "Musicianship & aural",
+    "creativity_expression": "Creativity & expression",
+    "practice_note": "Practice note"
   },
   "kindling": {
     "title": "🔥 Kindling",
@@ -166,7 +191,8 @@
     "piiBanner": "🔐 PII Stripping Active · Claude sees: level, language, interests, needs · Never: name, school, diagnosis",
     "importedFromKindling": "📤 Imported from Kindling — {{name}}'s lesson loaded into blocks",
     "sentToPlanner": "📤 Sent to Lesson Planner!",
-    "student": "Student"
+    "student": "Student",
+    "ageLabel": "Age"
   },
   "levels": {
     "pre-k": {
@@ -377,7 +403,8 @@
       "content": "Content..."
     },
     "planCount_one": "{{count}} plan",
-    "planCount_other": "{{count}} plans"
+    "planCount_other": "{{count}} plans",
+    "templatePick": "📚 Template"
   },
   "blocks": {
     "text": {
@@ -481,14 +508,51 @@
       "assessment_defined": "Assessment criteria defined (≥2)",
       "differentiation_present": "Differentiation strategy present",
       "reflection_built_in": "Reflection built into the lesson",
-      "fgos_three_result_types": "FGOS: all three result types present",
       "fgos_uud_coverage": "FGOS: УУД spans ≥2 domains",
-      "fgos_system_activity_arc": "FGOS: full system-activity arc",
       "fgos_band_known": "FGOS: grade band identified",
       "competency_measurable_criteria": "Criteria are demonstrable, not vague",
       "inquiry_driving_question": "Driving question is a real question",
       "student_choice_present": "Student choice is offered",
-      "assignment_connects_to_lesson": "Assignment references lesson concepts"
+      "assignment_connects_to_lesson": "Assignment references lesson concepts",
+      "fgos_result_types": "Required result types present",
+      "fgos_stage_arc": "Required lesson arc complete",
+      "fgos_strands_woven": "Curriculum strands woven in",
+      "oph_result_types": "Required result types present",
+      "oph_uud_coverage": "УУД spans ≥2 domains",
+      "oph_stage_arc": "Required lesson arc complete",
+      "oph_strands_woven": "Curriculum strands woven in",
+      "oph_band_known": "Grade/age band identified",
+      "lgr22_result_types": "Required result types present",
+      "lgr22_uud_coverage": "УУД spans ≥2 domains",
+      "lgr22_stage_arc": "Required lesson arc complete",
+      "lgr22_strands_woven": "Curriculum strands woven in",
+      "lgr22_band_known": "Grade/age band identified",
+      "lk20_result_types": "Required result types present",
+      "lk20_uud_coverage": "УУД spans ≥2 domains",
+      "lk20_stage_arc": "Required lesson arc complete",
+      "lk20_strands_woven": "Curriculum strands woven in",
+      "lk20_band_known": "Grade/age band identified",
+      "tewhariki_result_types": "Required result types present",
+      "tewhariki_uud_coverage": "УУД spans ≥2 domains",
+      "tewhariki_stage_arc": "Required lesson arc complete",
+      "tewhariki_strands_woven": "Curriculum strands woven in",
+      "tewhariki_band_known": "Grade/age band identified"
     }
+  },
+  "standards": {
+    "mode": "Mode",
+    "none": "No standard",
+    "fgos": "ФГОС (Russia)",
+    "oph": "OPH (Finland)",
+    "lgr22": "Lgr22 (Sweden)",
+    "lk20": "LK20 (Norway)",
+    "tewhariki": "Te Whāriki (NZ)",
+    "music": "Music"
+  },
+  "a11y": {
+    "dyslexic": "Dyslexia",
+    "contrast": "Contrast",
+    "dyslexicHint": "OpenDyslexic font",
+    "contrastHint": "High contrast"
   }
 }

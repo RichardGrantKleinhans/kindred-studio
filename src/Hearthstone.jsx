@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "./i18n";
 import fgos from "./curriculum/fgos.json";
+import { getCurriculum, STANDARD_IDS, STANDARD_META } from "./curriculum/registry";
 import { kvGet, kvDelete, makeDebouncedSaver, STORAGE_KEYS } from "./lib/persist";
 import { validatePlan } from "./schema/lesson";
 import PedagogyPanel from "./pedagogy/PedagogyPanel";
@@ -75,17 +76,21 @@ const DEFAULT_BLOCKS = () => {
   ];
 };
 
-// FGOS lesson template — system-activity arc, titles localized
-// from the curriculum preset (ru when UI is Russian, en otherwise).
-const FGOS_BLOCKS = () => {
-  const lang = i18n.language === "ru" ? "ru" : "en";
-  return fgos.planner_template.blocks.map(spec => {
+// Standard lesson template — blocks + localized titles pulled from
+// any registered curriculum preset (FGOS, OPH, Lgr22, LK20, Te Whāriki).
+const STANDARD_BLOCKS = (standard) => {
+  const curr = getCurriculum(standard) || fgos;
+  const L = i18n.language || "en";
+  const pick = (m) => (m ? (m[L] || m.en || Object.values(m)[0]) : "");
+  return (curr.planner_template?.blocks || []).map((spec) => {
     const b = makeBlock(spec.type);
-    b.title = spec.title[lang];
+    b.title = pick(spec.title);
     if (spec.type === "list" && spec.items) b.items = Array(spec.items).fill("");
     return b;
   });
 };
+// Back-compat alias.
+const FGOS_BLOCKS = () => STANDARD_BLOCKS("fgos");
 
 // ── Inputs ──
 function Inp({value,onChange,placeholder,big,mono,style}) {
@@ -414,6 +419,7 @@ export default function Hearthstone({ initialFromKindling }) {
     }
   }, [initialFromKindling]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [tmplOpen,setTmplOpen]=useState(false);
   const newPlan=(blocks,standards)=>{setAp({id:gid(),meta:{title:"",ageGroup:"",date:new Date().toISOString().split("T")[0],standards:standards||"none"},blocks:blocks||DEFAULT_BLOCKS()});setView("edit");};
   const open=p=>{setAp(JSON.parse(JSON.stringify(p)));setView("edit");};
   const save=()=>{if(!ap)return;
@@ -501,7 +507,24 @@ export default function Hearthstone({ initialFromKindling }) {
           <span style={{fontSize:"11px",color:T.textFaint,letterSpacing:"0.1em",textTransform:"uppercase",
             fontFamily:"'DM Sans',sans-serif"}}>{t("planner.planCount",{count:plans.length})}</span>
           <div style={{display:"flex",gap:"6px"}}>
-            <button onClick={()=>newPlan(FGOS_BLOCKS(),"fgos")} style={{...btnS,padding:"10px 14px",borderRadius:"7px",fontSize:"11px",fontWeight:600}}>{t("planner.templateFgos")}</button>
+            <div style={{position:"relative"}}>
+              <button onClick={()=>setTmplOpen(o=>!o)} style={{...btnS,padding:"10px 14px",borderRadius:"7px",fontSize:"11px",fontWeight:600}}>{t("planner.templatePick")} ▾</button>
+              {tmplOpen&&(<>
+                <div onClick={()=>setTmplOpen(false)} style={{position:"fixed",inset:0,zIndex:90}}/>
+                <div style={{position:"absolute",top:"calc(100% + 6px)",left:0,zIndex:100,minWidth:"190px",
+                  background:T.surface,border:`1px solid ${T.border}`,borderRadius:"9px",boxShadow:T.shadow,padding:"6px"}}>
+                  {STANDARD_IDS.filter(id=>id!=="none").map(id=>(
+                    <button key={id} onClick={()=>{newPlan(STANDARD_BLOCKS(id),id);setTmplOpen(false);}}
+                      style={{display:"flex",alignItems:"center",gap:"8px",width:"100%",padding:"8px 10px",borderRadius:"6px",
+                        border:"none",background:"transparent",color:T.text,cursor:"pointer",textAlign:"left",
+                        fontFamily:"'DM Sans',sans-serif",fontSize:"12px"}}>
+                      <span style={{fontSize:"15px"}}>{STANDARD_META[id].emoji}</span>
+                      <span>{STANDARD_META[id].short}</span>
+                    </button>
+                  ))}
+                </div>
+              </>)}
+            </div>
             <button onClick={()=>newPlan()} style={{padding:"10px 20px",borderRadius:"7px",border:"none",
               background:T.hearth,color:"#fff",fontSize:"12px",fontFamily:"'DM Sans',sans-serif",fontWeight:600,
               cursor:"pointer",boxShadow:T.shadow}}>{t("planner.newPlan")}</button>

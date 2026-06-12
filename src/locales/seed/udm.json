@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "community_review_needed": true,
+    "base": "en",
+    "note": "High-frequency UI seed by knowledgeable non-native; verify with a native speaker before production."
+  },
+  "header": {
+    "roleTeacher": "Дышетӥсь",
+    "roleStudent": "Дышетскись",
+    "roleParent": "Анай-атай · лыдӟыны гинэ",
+    "backToDashboard": "← Ужанни",
+    "sessionActive": "Сессия мынэ"
+  },
+  "login": {
+    "noPasswords": "Пароль уг возиськы. Эскерон ӧвӧл. Тӥляд ключды гинэ.",
+    "teacher": "Дышетӥсь",
+    "student": "Дышетскись",
+    "parent": "Анай-атай",
+    "enterStudio": "Студие пыраны",
+    "startLearning": "Дышетскыны кутскыны",
+    "viewProgress": "Азинскон учкыны",
+    "passphraseTooShort": "Пароль вакчи — ятыр кужмо кароно"
+  },
+  "common": {
+    "offline": "Интернеттэк — возьматэм шаблонъёс но черновикъёс ужало на",
+    "installHint": "Кӧнякуке интернеттэк ужан понна Гурт экранэ ватсалэ"
+  },
+  "validator": {
+    "title": "Педагогической эскерон",
+    "pass": "куронъёс быдэстэмын",
+    "fail": "куронъёс уг быдэстӥсько",
+    "advisory": "рекомендация"
+  },
+  "a11y": {
+    "dyslexic": "Дислексия",
+    "contrast": "Контраст"
+  },
+  "kindling": {
+    "standardsNone": "Стандарттэк",
+    "gradeLabel": "Класс",
+    "ageLabel": "Арлыд",
+    "nameLabel": "Ним",
+    "languageLabel": "Кыл"
+  },
+  "planner": {
+    "newPlan": "Выль план",
+    "save": "Утялтыны",
+    "export": "Поттыны",
+    "templatePick": "📚 Шаблон"
+  },
+  "classroom": {
+    "addStudent": "Дышетскисез ватсаны",
+    "cancel": "Дугдыны"
+  },
+  "standards": {
+    "none": "Стандарттэк",
+    "mode": "Стандарт"
+  }
+}

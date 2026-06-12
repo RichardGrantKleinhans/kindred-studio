@@ -1,0 +1,71 @@
+{
+  "id": "oph",
+  "name": "Perusopetuksen opetussuunnitelman perusteet (OPH/POPS)",
+  "framework": "Finnish National Core Curriculum for Basic Education (Opetushallitus). Built around seven transversal competences (laaja-alainen osaaminen), phenomenon-based and multidisciplinary learning modules (monialaiset oppimiskokonaisuudet), and broad assessment for learning.",
+  "source_note": "Transversal competences and structure reflect POPS 2014 as amended. Hour distributions vary by municipality (tuntijako) — treat any hours as indicative and verify against the local curriculum (paikallinen opetussuunnitelma).",
+  "required_stages": ["engagement", "exploration", "co_construction", "application", "reflection"],
+  "result_types": ["transversal", "subject", "wellbeing"],
+  "competency_framework": {
+    "transversal": {
+      "label": { "en": "Transversal competences (laaja-alainen osaaminen)", "fi": "Laaja-alainen osaaminen", "ru": "Универсальные компетенции" },
+      "domains": [
+        { "id": "T1", "group": "thinking", "en": "Thinking and learning to learn", "fi": "Ajattelu ja oppimaan oppiminen", "ru": "Мышление и умение учиться" },
+        { "id": "T2", "group": "cultural", "en": "Cultural competence, interaction and self-expression", "fi": "Kulttuurinen osaaminen, vuorovaikutus ja ilmaisu", "ru": "Культурная компетентность и самовыражение" },
+        { "id": "T3", "group": "selfcare", "en": "Taking care of oneself and managing daily life", "fi": "Itsestä huolehtiminen ja arjen taidot", "ru": "Забота о себе и навыки повседневной жизни" },
+        { "id": "T4", "group": "multiliteracy", "en": "Multiliteracy", "fi": "Monilukutaito", "ru": "Мультиграмотность" },
+        { "id": "T5", "group": "ict", "en": "ICT competence", "fi": "Tieto- ja viestintäteknologinen osaaminen", "ru": "ИКТ-компетентность" },
+        { "id": "T6", "group": "worklife", "en": "Working life competence and entrepreneurship", "fi": "Työelämätaidot ja yrittäjyys", "ru": "Навыки трудовой жизни и предприимчивость" },
+        { "id": "T7", "group": "participation", "en": "Participation, involvement and building a sustainable future", "fi": "Osallistuminen, vaikuttaminen ja kestävän tulevaisuuden rakentaminen", "ru": "Участие, влияние и устойчивое будущее" }
+      ]
+    },
+    "subject": {
+      "label": { "en": "Subject objectives (oppiaineen tavoitteet)", "fi": "Oppiaineen tavoitteet", "ru": "Предметные цели" },
+      "note": { "en": "Subject-specific objectives drawn from the relevant oppiaine, expressed as what the pupil learns to do.", "fi": "Oppiainekohtaiset tavoitteet.", "ru": "Предметные цели." }
+    },
+    "wellbeing": {
+      "label": { "en": "Wellbeing & inclusion (hyvinvointi)", "fi": "Hyvinvointi ja osallisuus", "ru": "Благополучие и инклюзия" },
+      "note": { "en": "Every learner's wellbeing, sense of belonging and joy of learning (oppimisen ilo) are explicit aims, not by-products.", "fi": "Oppimisen ilo ja osallisuus.", "ru": "Радость учения и причастность." }
+    }
+  },
+  "bands": [
+    { "id": "vuosiluokat_1_2", "label": { "en": "Grades 1–2", "fi": "Vuosiluokat 1–2", "ru": "Классы 1–2" }, "grades": [1, 2],
+      "guidance": { "en": "Play-rich, integrated, building learning-to-learn and basic literacy/numeracy. Assessment is encouraging and formative.", "fi": "Leikillinen, eheytetty.", "ru": "Игровое, интегрированное обучение." } },
+    { "id": "vuosiluokat_3_6", "label": { "en": "Grades 3–6", "fi": "Vuosiluokat 3–6", "ru": "Классы 3–6" }, "grades": [3, 4, 5, 6],
+      "guidance": { "en": "Subjects differentiate; multidisciplinary modules deepen; pupils take growing responsibility for goal-setting and self-assessment.", "fi": "Oppiaineet eriytyvät.", "ru": "Предметы дифференцируются." } },
+    { "id": "vuosiluokat_7_9", "label": { "en": "Grades 7–9", "fi": "Vuosiluokat 7–9", "ru": "Классы 7–9" }, "grades": [7, 8, 9],
+      "guidance": { "en": "Subject-teacher system; transversal competences applied to real phenomena; assessment supports transition to upper secondary.", "fi": "Aineenopettajajärjestelmä.", "ru": "Предметное преподавание." } }
+  ],
+  "philosophy_mappings": [
+    { "from": "oph", "to": "finnish", "rationale": "Direct: the Finnish philosophy preset is the pedagogical expression of OPH." },
+    { "from": "oph", "to": "phenomenon", "rationale": "Multidisciplinary learning modules are phenomenon-based by design." },
+    { "from": "oph", "to": "competency", "rationale": "Transversal competences are the OPH competency frame." }
+  ],
+  "kindling_seed": {
+    "prompt_preamble": "Design the lesson in the spirit of the Finnish National Core Curriculum (OPH). Anchor it in a real-world phenomenon or question the pupil can investigate. Make at least two of the seven transversal competences explicit (name them, e.g. T1 thinking & learning-to-learn, T4 multiliteracy). Protect the joy of learning (oppimisen ilo) and every pupil's wellbeing and sense of belonging. Assessment is formative and encouraging — assessment FOR learning, with pupil self-assessment — never ranking. Trust the teacher's professional judgement; avoid high-stakes testing language. Follow the arc: engagement → exploration → co-construction → application → reflection.",
+    "band_guidance": {
+      "vuosiluokat_1_2": "Play-rich and integrated; encourage curiosity; descriptive, formative feedback only.",
+      "vuosiluokat_3_6": "Differentiate subjects while keeping multidisciplinary connections; build pupil goal-setting and self-assessment.",
+      "vuosiluokat_7_9": "Apply transversal competences to authentic phenomena; support reflective, criteria-based self-assessment."
+    }
+  },
+  "planner_template": {
+    "name": { "en": "OPH phenomenon-based lesson", "fi": "OPH ilmiöpohjainen oppitunti", "ru": "Урок OPH (феноменальный)" },
+    "blocks": [
+      { "type": "text", "title": { "en": "Phenomenon / driving question", "fi": "Ilmiö / tutkimuskysymys", "ru": "Феномен / исследовательский вопрос" } },
+      { "type": "list", "title": { "en": "Transversal competences in focus (T1–T7)", "fi": "Laaja-alaisen osaamisen tavoitteet", "ru": "Универсальные компетенции в фокусе" } },
+      { "type": "activity", "title": { "en": "Engagement — connect to pupils' world", "fi": "Innostuminen", "ru": "Вовлечение" }, "stage": "engagement" },
+      { "type": "activity", "title": { "en": "Exploration — investigate the phenomenon", "fi": "Tutkiminen", "ru": "Исследование" }, "stage": "exploration" },
+      { "type": "activity", "title": { "en": "Co-construction — make meaning together", "fi": "Yhteinen rakentaminen", "ru": "Совместное конструирование" }, "stage": "co_construction" },
+      { "type": "activity", "title": { "en": "Application — use it in a new context", "fi": "Soveltaminen", "ru": "Применение" }, "stage": "application" },
+      { "type": "reflection", "title": { "en": "Reflection & self-assessment (oppimisen ilo)", "fi": "Reflektio ja itsearviointi", "ru": "Рефлексия и самооценка" }, "stage": "reflection" },
+      { "type": "assessment", "title": { "en": "Formative assessment for learning", "fi": "Oppimista tukeva arviointi", "ru": "Формирующее оценивание" } },
+      { "type": "parent", "title": { "en": "Home–school cooperation", "fi": "Kodin ja koulun yhteistyö", "ru": "Сотрудничество с домом" } }
+    ]
+  },
+  "assessment_lens": {
+    "id": "oph",
+    "fields": ["transversal_competences", "subject_objectives", "wellbeing_participation", "self_assessment_note"],
+    "narrative_fields": ["self_assessment_note", "wellbeing_participation"],
+    "note": "Formative, encouraging, criteria-referenced. Centres pupil self-assessment and the joy of learning; never produces a rank."
+  }
+}

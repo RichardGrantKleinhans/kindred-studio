@@ -1,0 +1,75 @@
+{
+  "id": "lk20",
+  "name": "Læreplanverket for Kunnskapsløftet 2020 (LK20)",
+  "framework": "Norwegian curriculum renewal (Fagfornyelsen, Udir). Built on the core curriculum (overordnet del), three interdisciplinary topics (tverrfaglige temaer), competence aims (kompetansemål), the principle of deep learning (dybdelæring), and the basic skills (grunnleggende ferdigheter).",
+  "source_note": "Reflects LK20 structure. Competence aims (kompetansemål) are subject- and stage-specific; verify the exact læreplan against Udir.",
+  "required_stages": ["activation", "deep_dive", "exploration", "consolidation", "reflection"],
+  "result_types": ["competence_aims", "interdisciplinary", "basic_skills"],
+  "competency_framework": {
+    "interdisciplinary": {
+      "label": { "en": "Interdisciplinary topics (tverrfaglige temaer)", "nb": "Tverrfaglige temaer", "ru": "Междисциплинарные темы" },
+      "domains": [
+        { "id": "health_life", "group": "interdisciplinary", "en": "Health and life skills", "nb": "Folkehelse og livsmestring", "ru": "Здоровье и жизненные навыки" },
+        { "id": "democracy_citizenship", "group": "interdisciplinary", "en": "Democracy and citizenship", "nb": "Demokrati og medborgerskap", "ru": "Демократия и гражданственность" },
+        { "id": "sustainable_dev", "group": "interdisciplinary", "en": "Sustainable development", "nb": "Bærekraftig utvikling", "ru": "Устойчивое развитие" }
+      ]
+    },
+    "basic_skills": {
+      "label": { "en": "Basic skills (grunnleggende ferdigheter)", "nb": "Grunnleggende ferdigheter", "ru": "Базовые умения" },
+      "domains": [
+        { "id": "oral", "group": "basic", "en": "Oral skills", "nb": "Munnlege ferdigheiter", "ru": "Устные умения" },
+        { "id": "writing", "group": "basic", "en": "Writing", "nb": "Å kunne skrive", "ru": "Письмо" },
+        { "id": "reading", "group": "basic", "en": "Reading", "nb": "Å kunne lese", "ru": "Чтение" },
+        { "id": "numeracy", "group": "basic", "en": "Numeracy", "nb": "Å kunne rekne", "ru": "Счёт" },
+        { "id": "digital", "group": "basic", "en": "Digital skills", "nb": "Digitale ferdigheiter", "ru": "Цифровые умения" }
+      ]
+    },
+    "competence_aims": {
+      "label": { "en": "Competence aims (kompetansemål)", "nb": "Kompetansemål", "ru": "Компетентностные цели" },
+      "note": { "en": "Subject competence aims for the stage, realised through deep learning (dybdelæring).", "nb": "Kompetansemål for trinnet.", "ru": "Компетентностные цели ступени." }
+    }
+  },
+  "bands": [
+    { "id": "trinn_1_2", "label": { "en": "Years 1–2", "nb": "1.–2. trinn", "ru": "Классы 1–2" }, "grades": [1, 2],
+      "guidance": { "en": "Play and exploration; oral skills and curiosity; no marks.", "nb": "Leik og utforsking.", "ru": "Игра и исследование." } },
+    { "id": "trinn_3_4", "label": { "en": "Years 3–4", "nb": "3.–4. trinn", "ru": "Классы 3–4" }, "grades": [3, 4],
+      "guidance": { "en": "Build basic skills across subjects; begin deeper exploration.", "nb": "Grunnleggjande ferdigheiter.", "ru": "Базовые умения." } },
+    { "id": "trinn_5_7", "label": { "en": "Years 5–7", "nb": "5.–7. trinn", "ru": "Классы 5–7" }, "grades": [5, 6, 7],
+      "guidance": { "en": "Deep learning over coverage; interdisciplinary topics explicit; pupil reflection.", "nb": "Djupnelæring.", "ru": "Глубокое обучение." } },
+    { "id": "trinn_8_10", "label": { "en": "Years 8–10 (ungdomstrinn)", "nb": "8.–10. trinn", "ru": "Классы 8–10" }, "grades": [8, 9, 10],
+      "guidance": { "en": "Subject depth and critical thinking; competence aims assessed; prepare for videregående.", "nb": "Fagleg djupne.", "ru": "Предметная глубина." } }
+  ],
+  "philosophy_mappings": [
+    { "from": "lk20", "to": "competency", "rationale": "Kompetansemål are competence-based by definition." },
+    { "from": "lk20", "to": "finnish", "rationale": "Shared Nordic emphasis on deep learning and pupil wellbeing." }
+  ],
+  "kindling_seed": {
+    "prompt_preamble": "Design the lesson according to Norway's LK20 (Fagfornyelsen). Target specific competence aims (kompetansemål) for the stage and pursue deep learning (dybdelæring) — understanding and transfer over coverage. Make explicit which of the three interdisciplinary topics applies (folkehelse og livsmestring, demokrati og medborgerskap, bærekraftig utvikling) and which basic skills (grunnleggende ferdigheter) are exercised. Norwegian register; assessment supports learning (vurdering for læring). Follow the arc: activation → deep dive → exploration → consolidation → reflection.",
+    "band_guidance": {
+      "trinn_1_2": "Play and exploration; oral skills; descriptive feedback only.",
+      "trinn_3_4": "Build basic skills; begin deeper exploration across subjects.",
+      "trinn_5_7": "Prioritise deep learning and interdisciplinary connections; pupil self-reflection.",
+      "trinn_8_10": "Subject depth and critical thinking; assess competence aims; vurdering for læring."
+    }
+  },
+  "planner_template": {
+    "name": { "en": "LK20 deep-learning lesson", "nb": "LK20 djupnelæringsøkt", "ru": "Урок LK20 (глубокое обучение)" },
+    "blocks": [
+      { "type": "text", "title": { "en": "Competence aims (kompetansemål) in focus", "nb": "Kompetansemål", "ru": "Компетентностные цели" } },
+      { "type": "list", "title": { "en": "Interdisciplinary topic & basic skills", "nb": "Tverrfagleg tema og grunnleggjande ferdigheiter", "ru": "Междисциплинарная тема и базовые умения" } },
+      { "type": "activity", "title": { "en": "Activation of prior knowledge", "nb": "Aktivering", "ru": "Активация" }, "stage": "activation" },
+      { "type": "activity", "title": { "en": "Deep dive — work toward understanding", "nb": "Djupnelæring", "ru": "Глубокое погружение" }, "stage": "deep_dive" },
+      { "type": "activity", "title": { "en": "Exploration & transfer to new contexts", "nb": "Utforsking", "ru": "Исследование и перенос" }, "stage": "exploration" },
+      { "type": "activity", "title": { "en": "Consolidation", "nb": "Konsolidering", "ru": "Закрепление" }, "stage": "consolidation" },
+      { "type": "reflection", "title": { "en": "Reflection (egenvurdering)", "nb": "Refleksjon og eigenvurdering", "ru": "Рефлексия и самооценка" }, "stage": "reflection" },
+      { "type": "assessment", "title": { "en": "Assessment for learning (vurdering for læring)", "nb": "Vurdering for læring", "ru": "Оценивание для обучения" } },
+      { "type": "parent", "title": { "en": "Home–school", "nb": "Skole–heim", "ru": "Школа–дом" } }
+    ]
+  },
+  "assessment_lens": {
+    "id": "lk20",
+    "fields": ["competence_aims_progress", "deep_learning_evidence", "basic_skills_used", "selfassessment_note"],
+    "narrative_fields": ["deep_learning_evidence", "selfassessment_note"],
+    "note": "Vurdering for læring: evidence of deep understanding and transfer against competence aims, with pupil self-assessment. Lower years: descriptive, no marks."
+  }
+}

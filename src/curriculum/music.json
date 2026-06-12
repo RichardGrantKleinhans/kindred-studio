@@ -1,0 +1,72 @@
+{
+  "id": "music",
+  "name": "Kindred Music — instrumental & musicianship scaffold",
+  "framework": "A domain scaffold (not a national standard) showing how the registry extends to a subject curriculum. Organised around musicianship strands rather than a graded school arc: technique, musicianship/aural, repertoire, creativity/improvisation, and performance. Compatible with how studios actually teach — by skill stage, not school year.",
+  "source_note": "Scaffold/example. Adapt the strands and stage bands to your conservatoire, exam board (e.g. ABRSM/Trinity grades), or studio method. Not affiliated with any examination body.",
+  "required_stages": ["warm_up", "technique", "repertoire", "creative", "reflection"],
+  "result_types": ["technique", "musicianship", "creativity"],
+  "competency_framework": {
+    "technique": {
+      "label": { "en": "Technique", "ru": "Техника" },
+      "domains": [
+        { "id": "tone", "group": "technique", "en": "Tone production and control", "ru": "Звукоизвлечение и контроль" },
+        { "id": "fluency", "group": "technique", "en": "Fluency, scales and coordination", "ru": "Беглость, гаммы и координация" },
+        { "id": "posture", "group": "technique", "en": "Posture, breathing and ergonomics", "ru": "Постановка, дыхание и эргономика" }
+      ]
+    },
+    "musicianship": {
+      "label": { "en": "Musicianship & aural", "ru": "Музыкальность и слух" },
+      "domains": [
+        { "id": "pitch", "group": "aural", "en": "Pitch, intonation and listening", "ru": "Высота, интонация и слух" },
+        { "id": "rhythm", "group": "aural", "en": "Rhythm, pulse and metre", "ru": "Ритм, пульс и метр" },
+        { "id": "reading", "group": "literacy", "en": "Notation and sight-reading", "ru": "Нотация и чтение с листа" }
+      ]
+    },
+    "creativity": {
+      "label": { "en": "Creativity", "ru": "Творчество" },
+      "domains": [
+        { "id": "improv", "group": "creative", "en": "Improvisation and exploration", "ru": "Импровизация и поиск" },
+        { "id": "compose", "group": "creative", "en": "Composing and arranging", "ru": "Сочинение и аранжировка" },
+        { "id": "expression", "group": "creative", "en": "Expression, phrasing and style", "ru": "Выразительность, фразировка и стиль" }
+      ]
+    }
+  },
+  "bands": [
+    { "id": "foundation", "label": { "en": "Foundation (beginner)", "ru": "Начальный уровень" }, "grades": [1, 2],
+      "guidance": { "en": "Short, playful, ear-led. Build tone and pulse; tiny wins each session.", "ru": "Коротко, по слуху, играя." } },
+    { "id": "intermediate", "label": { "en": "Intermediate", "ru": "Средний уровень" }, "grades": [3, 4, 5],
+      "guidance": { "en": "Repertoire breadth, sight-reading, and first improvisation; build practice habits.", "ru": "Репертуар, чтение с листа, импровизация." } },
+    { "id": "advanced", "label": { "en": "Advanced", "ru": "Продвинутый уровень" }, "grades": [6, 7, 8],
+      "guidance": { "en": "Interpretive depth, stylistic awareness, performance stamina and self-direction.", "ru": "Интерпретация, стиль, исполнительская выносливость." } }
+  ],
+  "philosophy_mappings": [
+    { "from": "music", "to": "kindred", "rationale": "Curiosity-led depth applies directly to studio teaching." },
+    { "from": "music", "to": "suzuki", "rationale": "Ear-first, repertoire-driven progression aligns with the Foundation band." }
+  ],
+  "kindling_seed": {
+    "prompt_preamble": "Design a music lesson as a studio teacher would. Open with a warm-up, develop one technical focus, work a piece of repertoire, make room for creativity (improvisation or composing), and close with reflection and a clear practice assignment. Name the technique, musicianship and creativity outcomes. Keep it ear-led for beginners and interpretively rich for advanced players. Assume a single instrument or voice unless told otherwise.",
+    "band_guidance": {
+      "foundation": "Playful and by ear; one small technical win; sing/clap before notation.",
+      "intermediate": "Balance repertoire, sight-reading and first improvisation; set a focused practice plan.",
+      "advanced": "Interpretation, style and performance preparation; pupil leads goal-setting."
+    }
+  },
+  "planner_template": {
+    "name": { "en": "Music studio lesson", "ru": "Урок музыки (студия)" },
+    "blocks": [
+      { "type": "text", "title": { "en": "Outcomes — technique / musicianship / creativity", "ru": "Результаты — техника / музыкальность / творчество" } },
+      { "type": "timer", "title": { "en": "Warm-up", "ru": "Разминка" }, "stage": "warm_up" },
+      { "type": "activity", "title": { "en": "Technique focus", "ru": "Технический фокус" }, "stage": "technique" },
+      { "type": "activity", "title": { "en": "Repertoire", "ru": "Репертуар" }, "stage": "repertoire" },
+      { "type": "activity", "title": { "en": "Creative — improvise / compose", "ru": "Творчество — импровизация / сочинение" }, "stage": "creative" },
+      { "type": "reflection", "title": { "en": "Reflection & practice assignment", "ru": "Рефлексия и домашняя практика" }, "stage": "reflection" },
+      { "type": "parent", "title": { "en": "Practice note home", "ru": "Заметка о практике домой" } }
+    ]
+  },
+  "assessment_lens": {
+    "id": "music",
+    "fields": ["technique_progress", "musicianship_aural", "creativity_expression", "practice_note"],
+    "narrative_fields": ["creativity_expression", "practice_note"],
+    "note": "Skill-stage progress against technique, musicianship and creativity. Narrative for expression and the week's practice focus; never a single overall mark."
+  }
+}
