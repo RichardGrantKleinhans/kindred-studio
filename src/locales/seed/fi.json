@@ -1,0 +1,30 @@
+{
+  "header": {
+    "roleTeacher": "Opettaja",
+    "roleStudent": "Oppilas",
+    "roleParent": "Huoltaja · vain luku",
+    "backToDashboard": "← Työpöytä",
+    "sessionActive": "Istunto käynnissä"
+  },
+  "login": {
+    "teacher": "Opettaja",
+    "student": "Oppilas",
+    "parent": "Huoltaja",
+    "noPasswords": "Salasanoja ei tallenneta. Ei seurantaa. Vain avaimesi."
+  },
+  "common": {
+    "offline": "Offline — tallennetut pohjat ja luonnokset toimivat yhä",
+    "installHint": "Lisää aloitusnäyttöön offline-käyttöä varten"
+  },
+  "validator": {
+    "title": "Pedagoginen tarkistus",
+    "pass": "vaatimukset täyttyvät",
+    "fail": "vaatimukset eivät täyty",
+    "advisory": "suositus"
+  },
+  "kindling": {
+    "standardsNone": "Ei standardia",
+    "gradeLabel": "Vuosiluokka",
+    "ageLabel": "Ikä"
+  }
+}

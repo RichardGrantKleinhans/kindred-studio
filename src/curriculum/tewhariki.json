@@ -1,0 +1,71 @@
+{
+  "id": "tewhariki",
+  "name": "Te Whāriki — He whāriki mātauranga mō ngā mokopuna o Aotearoa",
+  "framework": "Aotearoa New Zealand's early childhood curriculum (Ministry of Education / Te Tāhuhu o te Mātauranga). A bicultural, mana-centred curriculum: the whāriki (woven mat) interlaces five strands with four principles, grounded in te ao Māori. Learning is documented as narrative Learning Stories, not stages or grades.",
+  "source_note": "Te Whāriki is a holistic early-childhood framework for mokopuna (infants, toddlers, young children), not a graded school standard. It is strand-based and aspiration-led; there are no stages, hours, or marks. Honour Māori concepts as taonga — do not translate them into Western pedagogy calques or reduce them to checklists.",
+  "required_stages": [],
+  "result_types": ["strands", "dispositions", "wellbeing"],
+  "principles": [
+    { "id": "whakamana", "en": "Empowerment — the curriculum empowers the child to learn and grow", "mi": "Whakamana", "ru": "Расширение возможностей ребёнка" },
+    { "id": "kotahitanga", "en": "Holistic development — the child learns as a whole person", "mi": "Kotahitanga", "ru": "Целостное развитие" },
+    { "id": "whanau_tangata", "en": "Family and community — the wider world is part of the curriculum", "mi": "Whānau Tangata", "ru": "Семья и сообщество" },
+    { "id": "nga_hononga", "en": "Relationships — children learn through responsive, reciprocal relationships", "mi": "Ngā Hononga", "ru": "Отношения" }
+  ],
+  "competency_framework": {
+    "strands": {
+      "label": { "en": "Strands (ngā taumata whakahirahira)", "mi": "Ngā taumata", "ru": "Нити (ценности обучения)" },
+      "domains": [
+        { "id": "mana_atua", "group": "wellbeing", "en": "Wellbeing — the health and wellbeing of the child are protected and nurtured", "mi": "Mana Atua — Wellbeing", "ru": "Благополучие" },
+        { "id": "mana_whenua", "group": "belonging", "en": "Belonging — children and families feel they belong", "mi": "Mana Whenua — Belonging", "ru": "Принадлежность" },
+        { "id": "mana_tangata", "group": "contribution", "en": "Contribution — opportunities for learning are equitable; each child's contribution is valued", "mi": "Mana Tangata — Contribution", "ru": "Вклад" },
+        { "id": "mana_reo", "group": "communication", "en": "Communication — the languages and symbols of the child's own and other cultures are promoted", "mi": "Mana Reo — Communication", "ru": "Общение" },
+        { "id": "mana_aoturoa", "group": "exploration", "en": "Exploration — the child learns through active exploration of the environment", "mi": "Mana Aotūroa — Exploration", "ru": "Исследование" }
+      ]
+    },
+    "dispositions": {
+      "label": { "en": "Learning dispositions", "mi": "Hihiri / dispositions", "ru": "Установки к обучению" },
+      "note": { "en": "Courage and curiosity (taking an interest), trust and playfulness (being involved), perseverance, confidence, responsibility — habits of mind that travel with the child.", "mi": "Aronga ako.", "ru": "Привычки ума, которые остаются с ребёнком." }
+    },
+    "wellbeing": {
+      "label": { "en": "Mana & wellbeing", "mi": "Mana me te oranga", "ru": "Мана и благополучие" },
+      "note": { "en": "Every child's mana is upheld; wellbeing (oranga) is the ground of all learning.", "mi": "Te mana o te mokopuna.", "ru": "Мана ребёнка поддерживается." }
+    }
+  },
+  "bands": [
+    { "id": "infants", "label": { "en": "Infants (ngā pēpi, birth–~18m)", "mi": "Ngā pēpi", "ru": "Младенцы" }, "age_min": 0, "age_max": 1,
+      "guidance": { "en": "Responsive, reciprocal relationships; protect wellbeing and trust; primary-caregiver attachment.", "mi": "Ngā hononga.", "ru": "Отзывчивые отношения." } },
+    { "id": "toddlers", "label": { "en": "Toddlers (ngā pēpi/young children, ~1–3y)", "mi": "Ngā kohungahunga", "ru": "Малыши" }, "age_min": 2, "age_max": 3,
+      "guidance": { "en": "Growing autonomy and exploration; support emerging language (mana reo) and belonging.", "mi": "Te tūhura.", "ru": "Растущая самостоятельность." } },
+    { "id": "young_children", "label": { "en": "Young children (~3–5y)", "mi": "Ngā tamariki", "ru": "Дети" }, "age_min": 4, "age_max": 5,
+      "guidance": { "en": "Rich exploration, contribution and communication; learning dispositions deepen; transition to school honoured.", "mi": "Te whai wāhi.", "ru": "Богатое исследование и вклад." } }
+  ],
+  "philosophy_mappings": [
+    { "from": "tewhariki", "to": "reggio", "rationale": "Shared image of the capable child and learning through relationships and environment." },
+    { "from": "tewhariki", "to": "forest", "rationale": "Mana Aotūroa (exploration) resonates with nature-based, place-responsive learning." }
+  ],
+  "kindling_seed": {
+    "prompt_preamble": "Design a learning experience in the spirit of Te Whāriki, Aotearoa New Zealand's early-childhood curriculum. This is for a mokopuna (young child), not a graded pupil — there are no stages, marks, or worksheets. Weave the five strands — Mana Atua (wellbeing), Mana Whenua (belonging), Mana Tangata (contribution), Mana Reo (communication), Mana Aotūroa (exploration) — through the four principles (whakamana, kotahitanga, whānau tangata, ngā hononga). Centre the child's mana, learning dispositions, and reciprocal relationships with whānau. Honour te ao Māori and te reo Māori as taonga; use Māori concepts respectfully and do not reduce them to Western learning objectives. Frame documentation as a narrative Learning Story (what the child showed interest in, was involved in, persevered with), not assessment against a checklist.",
+    "band_guidance": {
+      "infants": "Protect wellbeing and trust through responsive, reciprocal care; the relationship IS the curriculum.",
+      "toddlers": "Support autonomy, emerging language and belonging; follow the child's exploration.",
+      "young_children": "Enable rich exploration, contribution and communication; notice and extend learning dispositions; honour the transition to school."
+    }
+  },
+  "planner_template": {
+    "name": { "en": "Te Whāriki learning experience", "mi": "He wheako ako", "ru": "Опыт обучения Te Whāriki" },
+    "blocks": [
+      { "type": "text", "title": { "en": "The child's interest / working theory", "mi": "Te aronga o te mokopuna", "ru": "Интерес ребёнка" } },
+      { "type": "list", "title": { "en": "Strands woven in (Mana Atua/Whenua/Tangata/Reo/Aotūroa)", "mi": "Ngā taumata", "ru": "Сплетённые нити" } },
+      { "type": "activity", "title": { "en": "The invitation / provocation", "mi": "Te pōwhiri ki te ako", "ru": "Приглашение к исследованию" } },
+      { "type": "outdoor", "title": { "en": "Environment & exploration (Mana Aotūroa)", "mi": "Te taiao", "ru": "Среда и исследование" } },
+      { "type": "reflection", "title": { "en": "Learning Story — noticing, recognising, responding", "mi": "He kōrero ako", "ru": "История обучения" } },
+      { "type": "parent", "title": { "en": "Whānau voice & aspirations (whānau tangata)", "mi": "Te reo o te whānau", "ru": "Голос и устремления whānau" } }
+    ]
+  },
+  "assessment_lens": {
+    "id": "tewhariki",
+    "fields": ["strands_woven", "learning_dispositions", "mana_wellbeing", "whanau_voice"],
+    "narrative_fields": ["strands_woven", "learning_dispositions", "mana_wellbeing", "whanau_voice"],
+    "note": "Entirely narrative. A Learning Story that notices, recognises and responds to the child's learning — never a rating, score, or developmental checklist."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "header": {
+    "roleTeacher": "Lærer",
+    "roleStudent": "Elev",
+    "roleParent": "Foresatt · skrivebeskyttet",
+    "backToDashboard": "← Oversikt",
+    "sessionActive": "Økt aktiv"
+  },
+  "login": {
+    "teacher": "Lærer",
+    "student": "Elev",
+    "parent": "Foresatt",
+    "noPasswords": "Ingen passord lagres. Ingen sporing. Bare nøkkelen din."
+  },
+  "common": {
+    "offline": "Frakoblet — lagrede maler og utkast fungerer fortsatt",
+    "installHint": "Legg til på startskjermen for offline bruk"
+  },
+  "validator": {
+    "title": "Pedagogisk kontroll",
+    "pass": "kravene oppfylt",
+    "fail": "kravene ikke oppfylt",
+    "advisory": "anbefaling"
+  },
+  "kindling": {
+    "standardsNone": "Ingen læreplan",
+    "gradeLabel": "Trinn",
+    "ageLabel": "Alder"
+  }
+}

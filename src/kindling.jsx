@@ -1,10 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import i18n from "./i18n";
 import fgos from "./curriculum/fgos.json";
 import { kvGet, kvDelete, makeDebouncedSaver, STORAGE_KEYS } from "./lib/persist";
-import { validateGenLesson, GEN_LESSON_PROMPT_CONTRACT } from "./schema/lesson";
+import { validateGenLesson, specFromCurriculum, GEN_LESSON_PROMPT_CONTRACT } from "./schema/lesson";
 import { evaluatePedagogy } from "./pedagogy/rules";
 import { buildRepairPrompt, deterministicRepair } from "./pedagogy/repair";
+import { getCurriculum, getStandardMeta, bandForGrade, STANDARD_IDS, STANDARD_META } from "./curriculum/registry";
+import { offlineDemoFor, goalTrioPromptFragment, oralTraditionPromptFragment, isOralTradition } from "./pedagogy/alice";
 import PedagogyPanel from "./pedagogy/PedagogyPanel";
 
 // ============================================================
@@ -135,6 +138,65 @@ META-SUBJECT (УУД) MENU — name the ones this lesson exercises:
 
 PERSONAL RESULT DOMAINS — name the one this lesson touches:
   ${fgos.competency_framework.personal.domains.map(d => `${d.ru} — ${d.en}`).join("\n  ")}`;
+}
+
+// Generic standard context for ANY registered standard (OPH, Lgr22,
+// LK20, Te Whāriki, …). FGOS keeps its richer hours-aware builder
+// above; everything else is synthesized from the curriculum JSON.
+// Map the profile's target-language display name to an oral-tradition
+// language code (for the revitalization prompt). Names come from the
+// kindling LANGUAGES list, which uses English labels + native scripts.
+const ORAL_NAME_TO_CODE = {
+  "māori": "mi", "maori": "mi", "te reo māori": "mi",
+  "hawaiian": "haw", "cherokee": "chr", "cherokee (ᏣᎳᎩ)": "chr",
+  "irish": "ga", "scottish gaelic": "gd", "övdalsk": "ovd",
+  "udmurt": "udm", "tuvan": "tyv", "mari": "mhr", "nanai": "gld",
+  "chukchi": "ckt", "crimean tatar": "crh",
+  "northern sámi": "se", "southern sámi": "sma", "sámi": "se",
+};
+function oralCodeForLanguageName(name) {
+  if (!name) return "";
+  return ORAL_NAME_TO_CODE[String(name).trim().toLowerCase()] || "";
+}
+
+function buildStandardContext(standard, grade) {
+  if (!standard || standard === "none") return "";
+  if (standard === "fgos") return grade ? buildFgosContext(grade) : "";
+  const curr = getCurriculum(standard);
+  if (!curr) return "";
+  const L = (typeof document !== "undefined" && document.documentElement.lang) || "en";
+  const loc = (m) => (m ? (m[L] || m.en || Object.values(m)[0]) : "");
+  const band = bandForGrade(standard, grade);
+  const parts = [curr.kindling_seed?.prompt_preamble || ""];
+
+  if (band) {
+    parts.push(`\nBAND CONTEXT: ${loc(band.label)}`);
+    const g = curr.kindling_seed?.band_guidance?.[band.id];
+    if (g) parts.push(g);
+  }
+
+  // Enumerate the competency domains the standard expects named.
+  const cf = curr.competency_framework || {};
+  for (const rt of curr.result_types || []) {
+    const block = cf[rt];
+    if (!block) continue;
+    const label = loc(block.label) || rt;
+    if (Array.isArray(block.domains) && block.domains.length) {
+      parts.push(`\n${label.toUpperCase()} — name the ones this lesson develops:\n  ` +
+        block.domains.map((d) => `${d.id ? d.id + " " : ""}${loc(d)}`).join("\n  "));
+    } else if (block.note) {
+      parts.push(`\n${label}: ${loc(block.note)}`);
+    }
+  }
+
+  // Required arc (if any) so the model emits the right stage kinds.
+  if ((curr.required_stages || []).length)
+    parts.push(`\nREQUIRED LESSON ARC (emit stages with these kinds): ${curr.required_stages.join(" → ")}`);
+  else
+    parts.push(`\nThis is a strand-based framework — there is no staged lesson arc. Weave the strands rather than sequencing phases.`);
+
+  if (curr.source_note) parts.push(`\nNOTE: ${curr.source_note}`);
+  return parts.filter(Boolean).join("\n");
 }
 
 const PHILOSOPHY_PROMPTS = {
@@ -424,17 +486,32 @@ function parseJsonLoose(text) {
   try { return JSON.parse(s.slice(start, end + 1)); } catch { return null; }
 }
 
+// Per-standard one-line hint appended to the lesson user message,
+// telling the model exactly which result arrays + stages to emit.
+function standardUserHint(standard) {
+  const c = getCurriculum(standard);
+  if (!c) return "";
+  const rts = (c.result_types || []).map((r) => `"results.${r}"`).join(", ");
+  const arc = (c.required_stages || []).length
+    ? `cover the arc (${c.required_stages.join(" → ")}) in "stages"`
+    : `this is strand-based — weave strands, no staged arc required`;
+  const meta = getStandardMeta(standard).short;
+  return `\n- ${meta}: ${arc}; fill these result arrays: ${rts}.${(c.result_types || []).includes("metasubject") ? ` Tag each metasubject entry with its УУД group.` : ""}`;
+}
+
 async function generateStructuredLesson(sys, userMsg, ctx) {
   const trace = [];
   const tr = (step, detail) => trace.push({ step, detail, ts: new Date().toISOString() });
-  const fgosMode = ctx.standards === "fgos";
+  const curr = getCurriculum(ctx.standards);
+  const spec = specFromCurriculum(curr); // null for "none"
+  const vopts = spec ? { spec } : {};
 
   tr("prompt", `philosophy=${ctx.philosophy} standards=${ctx.standards}${ctx.grade ? ` grade=${ctx.grade}` : ""}`);
   let raw = await callClaude(sys, userMsg);
   let obj = parseJsonLoose(raw);
   tr("generate", raw ? (obj ? "JSON parsed" : "response was not valid JSON") : "API unavailable → demo path");
 
-  let result = obj ? validateGenLesson(obj, { fgos: fgosMode }) : { ok: false, issues: [{ path: "", message: "no_output" }] };
+  let result = obj ? validateGenLesson(obj, vopts) : { ok: false, issues: [{ path: "", message: "no_output" }] };
   if (obj) tr("validate", result.ok ? "schema satisfied" : `${result.issues.length} issue(s): ${result.issues.slice(0, 4).map(i => i.path + ":" + i.message).join("; ")}`);
 
   if (!result.ok && raw) {
@@ -442,7 +519,7 @@ async function generateStructuredLesson(sys, userMsg, ctx) {
     const raw2 = await callClaude(sys, retryMsg);
     const obj2 = parseJsonLoose(raw2);
     if (obj2) {
-      const r2 = validateGenLesson(obj2, { fgos: fgosMode });
+      const r2 = validateGenLesson(obj2, vopts);
       tr("retry", r2.ok ? "corrected JSON satisfied schema" : `still ${r2.issues.length} issue(s)`);
       if (r2.ok) result = r2;
       else { obj = obj2; result = r2; }
@@ -450,8 +527,12 @@ async function generateStructuredLesson(sys, userMsg, ctx) {
   }
 
   if (!result.ok) {
-    const { value, patched } = deterministicRepair(result.value || obj || {}, ctx);
-    const rf = validateGenLesson(value, { fgos: fgosMode });
+    // FGOS offline path: start from the "Вулканы" demo so the floor
+    // is a real lesson, not just template-filled blanks.
+    const demoSeed = !raw && ctx.standards === "fgos" ? offlineDemoFor("fgos") : null;
+    if (demoSeed) tr("demo", 'offline FGOS demo "Вулканы" used as repair seed');
+    const { value, patched } = deterministicRepair(result.value || obj || demoSeed || {}, ctx);
+    const rf = validateGenLesson(value, vopts);
     tr("repair", patched.length ? `template-filled: ${patched.join(", ")}` : "no fields patched");
     result = rf.ok ? rf : { ok: true, value, issues: rf.issues }; // repair guarantees the floor
     if (!rf.ok) tr("repair", "WARNING: residual issues " + rf.issues.map(i => i.path).join(","));
@@ -491,7 +572,7 @@ STUDENT PROFILE:
 ${profile.customNote ? `- Teacher/parent note: ${profile.customNote}` : ""}
 
 ${philPrompt}
-${profile.standards === "fgos" && profile.grade ? "\n" + buildFgosContext(profile.grade) + "\n" : ""}
+${profile.standards && profile.standards !== "none" ? "\n" + buildStandardContext(profile.standards, profile.grade) + "\n" : ""}${profile.standards === "fgos" ? "\n" + goalTrioPromptFragment(i18n.language) + "\n" : ""}${(() => { const code = oralCodeForLanguageName(profile.language); return code ? "\n" + oralTraditionPromptFragment(code, profile.language) + "\n" : ""; })()}
 DESIGN PRINCIPLES:
 - Never create busywork. Every task must connect to genuine understanding.
 - Adapt complexity to the student's level but never patronize.
@@ -685,8 +766,7 @@ Content requirements:
 - "bigQuestion" is the driving inquiry
 - Core content lives in the stage descriptions — teach something real, at the frontier of what's known
 - "wonderMoment" is one mind-blowing fact or connection
-- Warm but substantive. No fluff. No busywork.${ctx.standards === "fgos" ? `
-- FGOS: cover the full system-activity arc in "stages" and fill all three result types ("results.personal", "results.metasubject" with УУД group tags, "results.subject").` : ""}`;
+- Warm but substantive. No fluff. No busywork.${spec ? standardUserHint(ctx.standards) : ""}`;
 
     const out = await generateStructuredLesson(sys, userMsg, ctx);
     let s = out.structured;
@@ -761,7 +841,7 @@ This should feel like a conversation about what they learned, not an exam.`
 
   const canProceedProfile = () => {
     if (profileStep === 0) return profile.name && profile.level && profile.language
-      && (profile.standards !== "fgos" || profile.grade);
+      && (!profile.standards || profile.standards === "none" || profile.grade);
     if (profileStep === 1) return profile.interests.length > 0;
     if (profileStep === 2) return profile.needs.length > 0;
     return true;
@@ -890,10 +970,7 @@ This should feel like a conversation about what they learned, not an exam.`
                       {t("kindling.standardsLabel")}
                     </label>
                     <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                      {[
-                        { id: "none", label: t("kindling.standardsNone") },
-                        { id: "fgos", label: "📕 " + t("philosophies.fgos.label") },
-                      ].map((st) => (
+                      {STANDARD_IDS.map((id) => ({ id, label: id === "none" ? t("kindling.standardsNone") : STANDARD_META[id].emoji + " " + STANDARD_META[id].short })).map((st) => (
                         <button key={st.id} onClick={() => setProfile((p) => ({ ...p, standards: st.id, grade: st.id === "none" ? "" : p.grade }))}
                           style={{
                             padding: "8px 14px", borderRadius: "20px",
@@ -906,31 +983,43 @@ This should feel like a conversation about what they learned, not an exam.`
                           }}>{st.label}</button>
                       ))}
                     </div>
-                    {profile.standards === "fgos" && (
-                      <div style={{ marginTop: "8px" }}>
-                        <label style={{ fontSize: "11px", color: WARM.textDim, display: "block", marginBottom: "4px" }}>
-                          {t("kindling.gradeLabel")}
-                        </label>
-                        <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
-                          {FGOS_GRADES.map((g) => (
-                            <button key={g} onClick={() => setProfile((p) => ({ ...p, grade: g }))}
-                              style={{
-                                width: "34px", height: "34px", borderRadius: "6px",
-                                border: `1.5px solid ${profile.grade === g ? WARM.sky : WARM.border}`,
-                                background: profile.grade === g ? WARM.skyGlow : "transparent",
-                                color: profile.grade === g ? WARM.sky : WARM.textMid,
-                                fontSize: "13px", cursor: "pointer",
-                                fontWeight: profile.grade === g ? 700 : 400,
-                              }}>{g}</button>
-                          ))}
-                        </div>
-                        {profile.grade && (
-                          <div style={{ fontSize: "10px", color: WARM.textFaint, marginTop: "6px", fontStyle: "italic" }}>
-                            {(() => { const b = fgosBandForGrade(profile.grade); return b ? t(`fgos.band${b.id === "noo" ? "Primary" : b.id === "ooo" ? "Basic" : "Upper"}`) : ""; })()}
+                    {profile.standards && profile.standards !== "none" && (() => {
+                      const curr = getCurriculum(profile.standards);
+                      // grade options: explicit grade lists from bands, or ages for age-banded standards
+                      const grades = curr?.bands?.some((b) => Array.isArray(b.grades))
+                        ? [...new Set(curr.bands.flatMap((b) => b.grades || []))].sort((a, b) => a - b)
+                        : [...new Set((curr?.bands || []).flatMap((b) => {
+                            const out = []; for (let a = b.age_min; a <= b.age_max; a++) out.push(a); return out;
+                          }))].sort((a, b) => a - b);
+                      const ageBanded = !curr?.bands?.some((b) => Array.isArray(b.grades));
+                      const band = bandForGrade(profile.standards, profile.grade);
+                      const L = i18n.language || "en";
+                      return (
+                        <div style={{ marginTop: "8px" }}>
+                          <label style={{ fontSize: "11px", color: WARM.textDim, display: "block", marginBottom: "4px" }}>
+                            {ageBanded ? t("kindling.ageLabel") : t("kindling.gradeLabel")}
+                          </label>
+                          <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
+                            {grades.map((g) => (
+                              <button key={g} onClick={() => setProfile((p) => ({ ...p, grade: g }))}
+                                style={{
+                                  minWidth: "34px", height: "34px", padding: "0 6px", borderRadius: "6px",
+                                  border: `1.5px solid ${profile.grade === g ? WARM.sky : WARM.border}`,
+                                  background: profile.grade === g ? WARM.skyGlow : "transparent",
+                                  color: profile.grade === g ? WARM.sky : WARM.textMid,
+                                  fontSize: "13px", cursor: "pointer",
+                                  fontWeight: profile.grade === g ? 700 : 400,
+                                }}>{g}</button>
+                            ))}
                           </div>
-                        )}
-                      </div>
-                    )}
+                          {band && (
+                            <div style={{ fontSize: "10px", color: WARM.textFaint, marginTop: "6px", fontStyle: "italic" }}>
+                              {(band.label && (band.label[L] || band.label.en)) || band.id}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               </Card>

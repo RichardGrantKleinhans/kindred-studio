@@ -1,5 +1,6 @@
 import fgos from "../curriculum/fgos.json";
-import { SCHEMA_VERSION } from "../schema/lesson";
+import { SCHEMA_VERSION, STAGE_ALIASES } from "../schema/lesson";
+import { getCurriculum, bandForGrade } from "../curriculum/registry";
 
 // ============================================================
 // KINDRED STUDIO — Repair layer
@@ -20,45 +21,60 @@ export function buildRepairPrompt(issues, rawJson) {
   return `Your previous JSON failed schema validation:\n${list}\n\nHere is what you produced:\n${JSON.stringify(rawJson).slice(0, 4000)}\n\nReturn the SAME lesson, corrected to satisfy every failed constraint. Respond with ONLY the JSON object — no prose, no markdown fences.`;
 }
 
+// Maps a planner-template "stage" tag to a schema stage kind.
 const STAGE_KIND_BY_TEMPLATE = {
   motivation: "motivation", actualization: "actualization", goal: "goal_setting",
-  discovery: "discovery", practice: "practice", independent: "independent_work", reflection: "reflection",
+  goal_setting: "goal_setting", discovery: "discovery", practice: "practice",
+  independent: "independent_work", independent_work: "independent_work", reflection: "reflection",
+  engagement: "engagement", exploration: "exploration", co_construction: "co_construction",
+  application: "application", introduction: "introduction", core_content: "core_content",
+  guided_practice: "guided_practice", activation: "activation", deep_dive: "deep_dive",
+  consolidation: "consolidation",
+  warm_up: "warm_up", technique: "technique", repertoire: "repertoire", creative: "creative",
 };
 
-function lang() { return (typeof document !== "undefined" && document.documentElement.lang === "ru") ? "ru" : "en"; }
+function lang() {
+  const l = (typeof document !== "undefined" && document.documentElement.lang) || "en";
+  return l;
+}
+// Pick the best available locale string from a {en, ru, fi, ...} map.
+function loc(map, L) {
+  if (!map) return "";
+  return map[L] || map.en || map.ru || Object.values(map)[0] || "";
+}
 
-function defaultStages() {
+function defaultStages(curr) {
   const L = lang();
-  return fgos.planner_template.blocks
+  const c = curr || fgos;
+  return (c.planner_template?.blocks || [])
     .filter((b) => b.stage)
     .map((b) => ({
       kind: STAGE_KIND_BY_TEMPLATE[b.stage] || "other",
-      title: b.title[L],
-      description: b.title[L],
+      title: loc(b.title, L),
+      description: loc(b.title, L),
     }));
 }
 
-function defaultMetasubject() {
+// Default result entries for an arbitrary result type, drawn from
+// the curriculum's competency_framework. metasubject stays typed.
+function defaultResultsFor(curr, type) {
   const L = lang();
-  const domains = fgos.competency_framework.metasubject.domains;
-  // one statement per УУД group → guaranteed spread
-  return ["cognitive", "communicative", "regulative"].map((g) => {
-    const d = domains.find((x) => x.group === g);
-    return { group: g, statement: d ? d[L] : g };
-  });
-}
-
-function defaultPersonal() {
-  const L = lang();
-  return fgos.competency_framework.personal.domains.slice(0, 2).map((d) => d[L]);
-}
-
-function subjectDefaults(grade) {
-  const L = lang();
-  const band = fgos.bands.find((b) => b.grades.includes(Number(grade)));
-  const subj = band?.subjects?.[0];
-  const r = subj?.core_results;
-  return Array.isArray(r) && r.length ? [r[0]] : ["Subject mastery appropriate to the topic"];
+  const cf = curr?.competency_framework?.[type];
+  if (type === "metasubject") {
+    const domains = cf?.domains || [];
+    return ["cognitive", "communicative", "regulative"].map((g) => {
+      const d = domains.find((x) => x.group === g);
+      return { group: g, statement: d ? loc(d, L) : g };
+    });
+  }
+  if (Array.isArray(cf?.domains) && cf.domains.length)
+    return cf.domains.slice(0, 2).map((d) => loc(d, L));
+  // strands live under competency_framework.strands.domains
+  if (type === "strands" && curr?.competency_framework?.strands?.domains)
+    return curr.competency_framework.strands.domains.slice(0, 2).map((d) => loc(d, L));
+  // fall back to the type's label note
+  if (cf?.note) return [loc(cf.note, L)];
+  return [`${type} result appropriate to the topic`];
 }
 
 const FALLBACKS = (profile) => ({
@@ -91,34 +107,55 @@ export function deterministicRepair(raw, { profile, standards, grade } = {}) {
   }
   if (v.keyConcepts.length > 8) v.keyConcepts = v.keyConcepts.slice(0, 8);
 
-  // stages
+  // stages — driven by the selected standard's required arc + template
+  const curr = getCurriculum(standards);
+  const requiredStages = curr?.required_stages || (standards === "fgos" ? ["motivation","goal_setting","discovery","practice","reflection"] : []);
   if (!Array.isArray(v.stages)) v.stages = [];
   v.stages = v.stages.filter((s) => s && s.title && s.description && s.kind);
-  if (standards === "fgos" || v.stages.length < 3) {
+  const needStages = requiredStages.length > 0;
+  if (needStages || v.stages.length < 3) {
     const kinds = new Set(v.stages.map((s) => s.kind));
-    for (const d of defaultStages()) {
-      const slot = d.kind === "practice" || d.kind === "independent_work"
-        ? kinds.has("practice") || kinds.has("independent_work") : kinds.has(d.kind);
-      if (!slot) { v.stages.push(d); kinds.add(d.kind); patched.push(`stages.${d.kind}`); }
+    const tmpl = defaultStages(curr);
+    for (const d of (tmpl.length ? tmpl : defaultStages(fgos))) {
+      // satisfy a slot if any aliased kind is already present
+      const alias = STAGE_ALIASES[d.kind] || [d.kind];
+      if (!alias.some((k) => kinds.has(k))) { v.stages.push(d); kinds.add(d.kind); patched.push(`stages.${d.kind}`); }
     }
   }
 
-  // results
+  // results — fill exactly the result types the standard requires
   if (!v.results || typeof v.results !== "object") v.results = {};
-  for (const k of ["personal", "subject"]) {
-    if (!Array.isArray(v.results[k])) v.results[k] = [];
-    v.results[k] = v.results[k].filter((x) => x && String(x).trim());
+  const resultTypes = curr?.result_types || (standards === "fgos" ? ["personal","metasubject","subject"] : []);
+  // normalize any existing arrays
+  for (const k of Object.keys(v.results)) {
+    if (k === "metasubject") {
+      v.results[k] = Array.isArray(v.results[k])
+        ? v.results[k].filter((m) => m && m.statement && ["cognitive","communicative","regulative"].includes(m.group)) : [];
+    } else if (Array.isArray(v.results[k])) {
+      v.results[k] = v.results[k].filter((x) => x && String(x).trim());
+    }
   }
-  if (!Array.isArray(v.results.metasubject)) v.results.metasubject = [];
-  v.results.metasubject = v.results.metasubject.filter((m) => m && m.statement && ["cognitive", "communicative", "regulative"].includes(m.group));
-  if (standards === "fgos") {
-    if (!v.results.personal.length) v.results.personal = put("results.personal", defaultPersonal());
-    if (!v.results.subject.length) v.results.subject = put("results.subject", subjectDefaults(grade));
-    const groups = new Set(v.results.metasubject.map((m) => m.group));
-    if (groups.size < 2) {
-      for (const m of defaultMetasubject())
-        if (!groups.has(m.group)) { v.results.metasubject.push(m); groups.add(m.group); }
-      patched.push("results.metasubject");
+  for (const rt of resultTypes) {
+    if (rt === "metasubject") {
+      if (!Array.isArray(v.results.metasubject)) v.results.metasubject = [];
+      const groups = new Set(v.results.metasubject.map((m) => m.group));
+      if (groups.size < 2) {
+        for (const m of defaultResultsFor(curr, "metasubject"))
+          if (!groups.has(m.group)) { v.results.metasubject.push(m); groups.add(m.group); }
+        patched.push("results.metasubject");
+      }
+    } else {
+      if (!Array.isArray(v.results[rt])) v.results[rt] = [];
+      if (!v.results[rt].length) {
+        // subject for FGOS prefers the band's core_results when available
+        if (rt === "subject" && standards === "fgos") {
+          const band = bandForGrade("fgos", grade);
+          const r0 = band?.subjects?.[0]?.core_results;
+          v.results[rt] = put(`results.${rt}`, Array.isArray(r0) && r0.length ? [r0[0]] : defaultResultsFor(curr, rt));
+        } else {
+          v.results[rt] = put(`results.${rt}`, defaultResultsFor(curr, rt));
+        }
+      }
     }
   }
 

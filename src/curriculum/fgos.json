@@ -874,5 +874,17 @@
       "uud_note"
     ],
     "note": "Mirrors the three FGOS result types plus a free-text УУД observation. Grade-1 contexts: descriptive only."
-  }
+  },
+  "required_stages": [
+    "motivation",
+    "goal_setting",
+    "discovery",
+    "practice",
+    "reflection"
+  ],
+  "result_types": [
+    "personal",
+    "metasubject",
+    "subject"
+  ]
 }
